@@ -1,0 +1,46 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Términos de Uso y Política de Privacidad{% endblock %}
+
+{% block meta_description %}Términos de uso, política de privacidad y tratamiento de datos personales (Ley 1581 de 2012) de El Legado del Roble.{% endblock %}
+
+{% block body %}
+    {% set sitio = sitio_config() %}
+    {% set correo = sitio.correoNotificaciones|default('info@legadodelroble.com') %}
+    <section class="mx-auto max-w-4xl px-4 py-12 sm:px-6 lg:py-16">
+        <div class="rounded-3xl border border-roble-corteza/10 bg-white p-8 shadow-xs sm:p-12 space-y-6">
+            <div>
+                <span class="inline-flex rounded-full bg-roble-bosque/10 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-roble-bosque">
+                    Información Legal
+                </span>
+                <h1 class="mt-3 text-3xl font-bold text-roble-corteza sm:text-4xl">Términos de Uso y Política de Privacidad</h1>
+                <p class="mt-2 text-xs text-roble-corteza/60">Última actualización: {{ "now"|date("Y") }}</p>
+            </div>
+
+            <div class="space-y-4 text-sm leading-relaxed text-roble-corteza/85">
+                <h2 class="font-display text-xl font-bold text-roble-corteza">1. Identificación</h2>
+                <p>
+                    Este sitio web pertenece a <strong>{{ sitio.nombreSitio }}</strong>, iniciativa comunitaria de reforestación y educación ambiental con sede en Boyacá, Colombia. Contacto oficial: <a href="mailto:{{ correo }}" class="font-semibold text-roble-bosque underline">{{ correo }}</a>.
+                </p>
+
+                <h2 class="font-display text-xl font-bold text-roble-corteza">2. Uso del contenido y datos abiertos</h2>
+                <p>
+                    Los textos, fotografías y diseños de marca publicados en este portal son propiedad de {{ sitio.nombreSitio }} salvo indicación contraria. Se permite la cita de cifras de impacto, artículos y coordenadas del Mapa del Legado con atribución a la fuente.
+                </p>
+
+                <h2 class="font-display text-xl font-bold text-roble-corteza">3. Protección de datos personales (Ley 1581 de 2012 — Colombia)</h2>
+                <p>
+                    Los datos recopilados en los formularios de pedidos de plántulas/talleres y solicitudes de alianzas empresariales (nombre, correo, teléfono/WhatsApp y ciudad) se utilizan exclusivamente para gestionar tu solicitud, coordinar entregas o jornadas de siembra y responder tus inquietudes. Nunca vendemos ni cedemos tus datos a terceros.
+                </p>
+                <p>
+                    Puedes solicitar la actualización, rectificación o supresión de tus datos en cualquier momento escribiendo a <a href="mailto:{{ correo }}" class="font-semibold text-roble-bosque underline">{{ correo }}</a>.
+                </p>
+
+                <h2 class="font-display text-xl font-bold text-roble-corteza">4. Pedidos, talleres y sitios de terceros</h2>
+                <p>
+                    Los pagos locales mediante Nequi, Bre-B o Daviplata se verifican manualmente contra el comprobante enviado. Los enlaces externos hacia Redbubble (merchandising) y Patreon (membresías) se rigen por los términos y políticas de privacidad de dichas plataformas.
+                </p>
+            </div>
+        </div>
+    </section>
+{% endblock %}

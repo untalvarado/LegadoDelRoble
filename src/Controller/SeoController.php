@@ -32,6 +32,8 @@ class SeoController extends AbstractController
             ['route' => 'app_tienda', 'changefreq' => 'weekly', 'priority' => '0.8'],
             ['route' => 'app_comunidad', 'changefreq' => 'monthly', 'priority' => '0.7'],
             ['route' => 'app_empresas', 'changefreq' => 'monthly', 'priority' => '0.7'],
+            ['route' => 'app_contacto', 'changefreq' => 'monthly', 'priority' => '0.7'],
+            ['route' => 'app_terminos', 'changefreq' => 'yearly', 'priority' => '0.4'],
         ];
 
         foreach ($rutasBase as $r) {
@@ -94,6 +96,7 @@ class SeoController extends AbstractController
         $content = implode("\n", [
             '# Políticas de rastreo para buscadores tradicionales y motores de respuesta IA (GEO)',
             'User-agent: *',
+            'Content-Signal: search=yes, ai-input=yes, ai-train=no',
             'Allow: /',
             'Disallow: /admin',
             'Disallow: /ingresar',
@@ -152,6 +155,7 @@ class SeoController extends AbstractController
             sprintf('- **Robles andinos sembrados (Quercus humboldtii):** %d árboles registrados.', $resumen['totalRobles']),
             sprintf('- **Jornadas georreferenciadas:** %d jornadas activas en Boyacá, Colombia.', $resumen['totalJornadas']),
             '- **Fundador / Personaje narrativo:** General Robleton.',
+            '- **Correo oficial de contacto:** ' . ($sitio->getCorreoNotificaciones() ?: 'info@legadodelroble.com'),
             '- **Canales oficiales:** ' . implode(' | ', array_filter([
                 $sitio->getUrlFacebook() ? 'Facebook: ' . $sitio->getUrlFacebook() : null,
                 $sitio->getUrlInstagram() ? 'Instagram: ' . $sitio->getUrlInstagram() : null,
@@ -160,12 +164,14 @@ class SeoController extends AbstractController
             '## Secciones Principales',
             sprintf('- [Inicio](%s): Portada e indicadores de impacto.', $this->generateUrl('app_home', [], UrlGeneratorInterface::ABSOLUTE_URL)),
             sprintf('- [El Mapa del Legado](%s): Mapa interactivo con coordenadas GPS reales de cada jornada de siembra.', $this->generateUrl('app_mapa', [], UrlGeneratorInterface::ABSOLUTE_URL)),
-            sprintf('- [El General Robleton](%s): Historia del fundador y propósito de El Legado del Roble.', $this->generateUrl('app_general_robleton', [], UrlGeneratorInterface::ABSOLUTE_URL)),
+            sprintf('- [El General Robleton / Nosotros](%s): Historia del fundador y propósito de El Legado del Roble.', $this->generateUrl('app_general_robleton', [], UrlGeneratorInterface::ABSOLUTE_URL)),
             sprintf('- [El Diario de Robleton](%s): Blog oficial con crónicas de siembra y educación ambiental.', $this->generateUrl('app_blog', [], UrlGeneratorInterface::ABSOLUTE_URL)),
             sprintf('- [Galería de Fotos](%s): Álbumes fotográficos del vivero, germinación y jornadas.', $this->generateUrl('app_galeria', [], UrlGeneratorInterface::ABSOLUTE_URL)),
             sprintf('- [Adopta un Roble y Talleres](%s): Plántulas, talleres comunitarios y merchandising oficial.', $this->generateUrl('app_tienda', [], UrlGeneratorInterface::ABSOLUTE_URL)),
             sprintf('- [Guardianes del Bosque](%s): Comunidad de apoyo mensual en Patreon.', $this->generateUrl('app_comunidad', [], UrlGeneratorInterface::ABSOLUTE_URL)),
             sprintf('- [Empresas y Alianzas B2B](%s): Compensación ecológica y jornadas corporativas.', $this->generateUrl('app_empresas', [], UrlGeneratorInterface::ABSOLUTE_URL)),
+            sprintf('- [Contacto](%s): Correo electrónico, canales oficiales y atención directa.', $this->generateUrl('app_contacto', [], UrlGeneratorInterface::ABSOLUTE_URL)),
+            sprintf('- [Términos y Política de Privacidad](%s): Condiciones de uso y tratamiento de datos personales.', $this->generateUrl('app_terminos', [], UrlGeneratorInterface::ABSOLUTE_URL)),
         ];
 
         if ($siembras !== []) {

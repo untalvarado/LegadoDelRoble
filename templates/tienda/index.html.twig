@@ -4,6 +4,48 @@
 
 {% block meta_description %}Adopta plántulas de roble andino, reserva tu cupo en talleres de campo con pago sencillo por Nequi, Bre-B o Daviplata, y conoce nuestro merchandising en Redbubble.{% endblock %}
 
+{% block structured_data %}
+    {{ parent() }}
+    {% set catalogo_items = [] %}
+    {% set pos = 0 %}
+    {% for prod in plantulas|merge(talleres) %}
+        {% set pos = pos + 1 %}
+        {% set offer = {
+            '@type': 'Offer',
+            'priceCurrency': 'COP',
+            'price': prod.precioCop|default(0),
+            'availability': 'https://schema.org/InStock',
+            'url': url('app_tienda_pedir', { slug: prod.slug })
+        } %}
+        {% set product_data = {
+            '@type': 'Product',
+            'name': prod.nombre,
+            'description': prod.descripcionCorta,
+            'url': url('app_tienda_pedir', { slug: prod.slug }),
+            'brand': { '@id': app.request.schemeAndHttpHost ~ '/#organization' },
+            'offers': offer
+        } %}
+        {% if prod.imagenPublicPath %}
+            {% set product_data = product_data|merge({ 'image': app.request.schemeAndHttpHost ~ asset(prod.imagenPublicPath) }) %}
+        {% endif %}
+        {% set catalogo_items = catalogo_items|merge([{
+            '@type': 'ListItem',
+            'position': pos,
+            'item': product_data
+        }]) %}
+    {% endfor %}
+    <script type="application/ld+json">
+        {{ {
+            '@context': 'https://schema.org',
+            '@type': 'ItemList',
+            'name': 'Catálogo de Plántulas de Roble Andino y Talleres',
+            'url': url('app_tienda'),
+            'numberOfItems': catalogo_items|length,
+            'itemListElement': catalogo_items
+        }|json_encode(constant('JSON_UNESCAPED_SLASHES') b-or constant('JSON_UNESCAPED_UNICODE'))|raw }}
+    </script>
+{% endblock %}
+
 {% block body %}
     {% set sitio = sitio_config() %}
     <section class="border-b border-roble-corteza/10 bg-patron-hojas">

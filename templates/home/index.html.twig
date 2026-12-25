@@ -2,6 +2,48 @@
 
 {% block title %}Inicio{% endblock %}
 
+{% block structured_data %}
+    {{ parent() }}
+    <script type="application/ld+json">
+        {{ {
+            '@context': 'https://schema.org',
+            '@graph': [
+                {
+                    '@type': 'Dataset',
+                    'name': 'El Mapa del Legado — Registro georreferenciado de robles andinos',
+                    'description': 'Conjunto de datos abiertos con las coordenadas GPS, especies, municipios y fechas de las ' ~ (impacto.totalJornadas|default(0)) ~ ' jornadas de siembra y ' ~ (impacto.totalRobles|default(0)) ~ ' robles andinos (Quercus humboldtii) plantados en Boyacá, Colombia.',
+                    'url': url('app_mapa'),
+                    'inLanguage': 'es',
+                    'creator': { '@id': app.request.schemeAndHttpHost ~ '/#organization' },
+                    'spatialCoverage': {
+                        '@type': 'Place',
+                        'name': 'Boyacá, Colombia'
+                    },
+                    'distribution': [
+                        {
+                            '@type': 'DataDownload',
+                            'encodingFormat': 'application/json',
+                            'contentUrl': url('api_siembras')
+                        }
+                    ]
+                },
+                {
+                    '@type': 'Service',
+                    'name': 'Adopción de robles andinos y compensación ecológica empresarial',
+                    'description': 'Adopción de plántulas de roble andino (Quercus humboldtii), talleres de campo y jornadas de voluntariado ambiental con trazabilidad GPS en Boyacá, Colombia.',
+                    'serviceType': 'Reforestación y restauración ecológica',
+                    'provider': { '@id': app.request.schemeAndHttpHost ~ '/#organization' },
+                    'areaServed': {
+                        '@type': 'AdministrativeArea',
+                        'name': 'Boyacá, Colombia'
+                    },
+                    'url': url('app_tienda')
+                }
+            ]
+        }|json_encode(constant('JSON_UNESCAPED_SLASHES') b-or constant('JSON_UNESCAPED_UNICODE'))|raw }}
+    </script>
+{% endblock %}
+
 {% block body %}
     {% include 'bloques/_render_pagina.html.twig' with { pagina: 'inicio' } %}
 {% endblock %}

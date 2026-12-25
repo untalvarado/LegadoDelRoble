@@ -36,26 +36,60 @@
         <link rel="apple-touch-icon" href="{{ asset(sitio.faviconPublicPath) }}">
         <link rel="alternate" type="text/markdown" title="Resumen estructurado para IA (llms.txt)" href="{{ url('app_llms_txt') }}">
 
+        {% set correo_contacto = sitio.correoNotificaciones|default('info@legadodelroble.com') %}
+        {% set telefono_contacto = sitio.whatsappPedidosLimpio ? ('+' ~ sitio.whatsappPedidosLimpio) : null %}
+
         {% block structured_data %}
             {% set redes = [] %}
             {% if sitio.urlFacebook %}{% set redes = redes|merge([sitio.urlFacebook]) %}{% endif %}
             {% if sitio.urlInstagram %}{% set redes = redes|merge([sitio.urlInstagram]) %}{% endif %}
             {% if sitio.urlYoutube %}{% set redes = redes|merge([sitio.urlYoutube]) %}{% endif %}
+            {% set contact_point = {
+                '@type': 'ContactPoint',
+                'contactType': 'customer service',
+                'email': correo_contacto,
+                'availableLanguage': 'es',
+                'areaServed': 'CO',
+                'url': url('app_contacto')
+            } %}
+            {% if telefono_contacto %}
+                {% set contact_point = contact_point|merge({ 'telephone': telefono_contacto }) %}
+            {% endif %}
+            {% set org_schema = {
+                '@type': 'Organization',
+                '@id': app.request.schemeAndHttpHost ~ '/#organization',
+                'name': sitio.nombreSitio,
+                'alternateName': 'Legado del Roble',
+                'description': sitio.descripcionSeo,
+                'url': app.request.schemeAndHttpHost,
+                'foundingDate': '2021',
+                'email': correo_contacto,
+                'logo': {
+                    '@type': 'ImageObject',
+                    'url': app.request.schemeAndHttpHost ~ asset(sitio.logoHeaderPublicPath)
+                },
+                'image': og_image_abs,
+                'address': {
+                    '@type': 'PostalAddress',
+                    'addressRegion': 'Boyacá',
+                    'addressCountry': 'CO'
+                },
+                'areaServed': {
+                    '@type': 'AdministrativeArea',
+                    'name': 'Boyacá, Colombia'
+                },
+                'contactPoint': [contact_point],
+                'knowsAbout': ['Reforestación', 'Roble andino', 'Quercus humboldtii', 'Restauración ecológica', 'Educación ambiental'],
+                'sameAs': redes
+            } %}
+            {% if telefono_contacto %}
+                {% set org_schema = org_schema|merge({ 'telephone': telefono_contacto }) %}
+            {% endif %}
             <script type="application/ld+json">
                 {{ {
                     '@context': 'https://schema.org',
                     '@graph': [
-                        {
-                            '@type': 'Organization',
-                            '@id': app.request.schemeAndHttpHost ~ '/#organization',
-                            'name': sitio.nombreSitio,
-                            'description': sitio.descripcionSeo,
-                            'url': app.request.schemeAndHttpHost,
-                            'logo': app.request.schemeAndHttpHost ~ asset(sitio.logoHeaderPublicPath),
-                            'areaServed': 'Boyacá, Colombia',
-                            'knowsAbout': ['Reforestación', 'Roble andino', 'Quercus humboldtii', 'Restauración ecológica', 'Educación ambiental'],
-                            'sameAs': redes
-                        },
+                        org_schema,
                         {
                             '@type': 'WebSite',
                             '@id': app.request.schemeAndHttpHost ~ '/#website',
@@ -189,6 +223,19 @@
                     <p class="mt-4 max-w-md text-sm leading-relaxed text-roble-crema/80">
                         {{ sitio.descripcionFooter }}
                     </p>
+                    <address class="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs not-italic text-roble-crema/85">
+                        <a href="mailto:{{ correo_contacto }}" class="inline-flex items-center gap-1.5 hover:text-roble-brote-claro transition-colors">
+                            <span>✉</span>
+                            <span>{{ correo_contacto }}</span>
+                        </a>
+                        {% if telefono_contacto %}
+                            <a href="tel:{{ telefono_contacto }}" class="inline-flex items-center gap-1.5 hover:text-roble-brote-claro transition-colors">
+                                <span>☎</span>
+                                <span>{{ sitio.whatsappPedidos }}</span>
+                            </a>
+                        {% endif %}
+                        <span>Boyacá, Colombia</span>
+                    </address>
                     {% if sitio.urlFacebook or sitio.urlInstagram or sitio.urlYoutube or sitio.urlPatreon %}
                         <div class="mt-5 flex flex-wrap items-center gap-3">
                             {% if sitio.urlFacebook %}
@@ -255,6 +302,11 @@
             <div class="border-t border-white/10">
                 <div class="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 px-4 py-5 text-xs text-roble-crema/65 sm:flex-row sm:px-6 lg:px-8">
                     <p>&copy; {{ "now"|date("Y") }} {{ sitio.textoCopyright }}</p>
+                    <nav aria-label="Enlaces institucionales y legales" class="flex flex-wrap items-center justify-center gap-4">
+                        <a href="{{ path('app_nosotros') }}" class="hover:text-white transition-colors">Nosotros</a>
+                        <a href="{{ path('app_contacto') }}" class="hover:text-white transition-colors">Contacto</a>
+                        <a href="{{ path('app_terminos') }}" class="hover:text-white transition-colors">Términos y privacidad</a>
+                    </nav>
                     <p>{{ sitio.textoPieDerecho }}</p>
                 </div>
             </div>
