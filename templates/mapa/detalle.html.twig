@@ -55,6 +55,9 @@
                     <h1 class="mt-3 text-3xl font-bold text-roble-corteza sm:text-5xl">{{ siembra.nombreLugar }}</h1>
                     <p class="mt-2 text-base text-roble-corteza/75">
                         Especie principal: <strong class="text-roble-corteza">{{ siembra.especiePrincipal }}</strong>
+                        {% if siembra.reportadoPorNombre %}
+                            · Sembrado por <strong class="text-roble-bosque">{{ siembra.reportadoPorNombre }}</strong>
+                        {% endif %}
                     </p>
                 </div>
 
@@ -160,6 +163,12 @@
                                 <dt class="text-roble-corteza/65">Fecha</dt>
                                 <dd class="font-semibold text-roble-corteza">{{ siembra.fechaSiembra|date('d/m/Y') }}</dd>
                             </div>
+                            {% if siembra.reportadoPorNombre %}
+                                <div class="flex justify-between gap-2 border-t border-roble-corteza/10 pt-2">
+                                    <dt class="text-roble-corteza/65">Sembrador / Guardián</dt>
+                                    <dd class="font-semibold text-roble-bosque">{{ siembra.reportadoPorNombre }}</dd>
+                                </div>
+                            {% endif %}
                         </dl>
 
                         <a

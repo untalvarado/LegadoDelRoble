@@ -57,6 +57,16 @@ class Siembra
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $imagenPrincipal = null;
 
+    #[ORM\Column(length: 120, nullable: true)]
+    private ?string $reportadoPorNombre = null;
+
+    #[ORM\Column(length: 160, nullable: true)]
+    #[Assert\Email(message: 'Ingresa un correo electrónico válido.')]
+    private ?string $reportadoPorEmail = null;
+
+    #[ORM\Column(length: 40, nullable: true)]
+    private ?string $codigoDescuentoEnviado = null;
+
     #[ORM\Column]
     private bool $publicado = true;
 
@@ -277,6 +287,48 @@ class Siembra
     public function getImagenPublicPath(): ?string
     {
         return $this->imagenPrincipal ? 'uploads/siembras/' . ltrim($this->imagenPrincipal, '/') : null;
+    }
+
+    public function getReportadoPorNombre(): ?string
+    {
+        return $this->reportadoPorNombre;
+    }
+
+    public function setReportadoPorNombre(?string $reportadoPorNombre): static
+    {
+        $this->reportadoPorNombre = $reportadoPorNombre !== null && trim($reportadoPorNombre) !== ''
+            ? trim($reportadoPorNombre)
+            : null;
+
+        return $this;
+    }
+
+    public function getReportadoPorEmail(): ?string
+    {
+        return $this->reportadoPorEmail;
+    }
+
+    public function setReportadoPorEmail(?string $reportadoPorEmail): static
+    {
+        $this->reportadoPorEmail = $reportadoPorEmail !== null && trim($reportadoPorEmail) !== ''
+            ? mb_strtolower(trim($reportadoPorEmail))
+            : null;
+
+        return $this;
+    }
+
+    public function getCodigoDescuentoEnviado(): ?string
+    {
+        return $this->codigoDescuentoEnviado;
+    }
+
+    public function setCodigoDescuentoEnviado(?string $codigoDescuentoEnviado): static
+    {
+        $this->codigoDescuentoEnviado = $codigoDescuentoEnviado !== null && trim($codigoDescuentoEnviado) !== ''
+            ? strtoupper(trim($codigoDescuentoEnviado))
+            : null;
+
+        return $this;
     }
 
     public function isPublicado(): bool

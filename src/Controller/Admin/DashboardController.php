@@ -17,6 +17,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Dashboard;
 use EasyCorp\Bundle\EasyAdminBundle\Config\MenuItem;
 use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractDashboardController;
+use EasyCorp\Bundle\EasyAdminBundle\Router\AdminUrlGenerator;
 use Symfony\Component\HttpFoundation\Response;
 
 #[AdminDashboard(routePath: '/admin', routeName: 'admin')]
@@ -33,12 +34,18 @@ class DashboardController extends AbstractDashboardController
         private readonly FotoGaleriaRepository $fotoRepository,
         private readonly PedidoRepository $pedidoRepository,
         private readonly SolicitudEmpresaRepository $solicitudEmpresaRepository,
+        private readonly AdminUrlGenerator $adminUrlGenerator,
     ) {
     }
 
     public function index(): Response
     {
         $impacto = $this->siembraRepository->obtenerResumenImpacto();
+        $siembrasPendientes = $this->siembraRepository->contarPendientesRevision();
+        $urlSiembrasAdmin = $this->adminUrlGenerator
+            ->setController(SiembraCrudController::class)
+            ->setAction('index')
+            ->generateUrl();
 
         return $this->render('admin/dashboard.html.twig', [
             'total_usuarios' => $this->userRepository->count([]),
@@ -50,6 +57,8 @@ class DashboardController extends AbstractDashboardController
             'total_pedidos' => $this->pedidoRepository->count([]),
             'total_b2b' => $this->solicitudEmpresaRepository->count([]),
             'impacto' => $impacto,
+            'siembras_pendientes' => $siembrasPendientes,
+            'url_siembras_admin' => $urlSiembrasAdmin,
         ]);
     }
 

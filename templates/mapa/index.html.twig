@@ -62,6 +62,15 @@
                     <p class="mt-3 text-base text-roble-corteza/80">
                         Haz clic en cualquier punto del mapa para conocer la siembra y abrir su ficha completa con fotografías, videos y detalles de campo.
                     </p>
+                    <div class="mt-5 flex flex-wrap items-center gap-3">
+                        <a
+                            href="{{ path('app_mapa_registrar') }}"
+                            class="inline-flex items-center gap-2 rounded-full bg-roble-bosque px-6 py-3 text-sm font-bold text-white shadow-sm hover:bg-roble-bosque-oscuro transition-colors"
+                        >
+                            <span>🌱 ¡Pon tus robles en el mapa!</span>
+                            <span class="rounded-full bg-roble-brote/30 px-2 py-0.5 text-[11px] font-bold text-roble-crema">10% desc.</span>
+                        </a>
+                    </div>
                 </div>
 
                 <dl class="grid grid-cols-2 gap-3 sm:gap-4">
@@ -243,6 +252,7 @@
                             </div>
                             <h3 style="margin:8px 0 2px;font-size:15px;font-weight:700;color:#2E1A0E;">${esc(s.nombreLugar)}</h3>
                             <p style="margin:0;font-size:12px;color:#6c5c4f;">${esc(s.municipio)} · ${esc(s.especiePrincipal)}</p>
+                            ${s.reportadoPor ? `<p style="margin:4px 0 0;font-size:11px;font-weight:600;color:#475C1D;">Sembrado por: ${esc(s.reportadoPor)}</p>` : ''}
                             <div style="margin-top:12px;display:flex;flex-direction:column;gap:6px;">
                                 <a href="${esc(s.detalleUrl)}" style="display:block;text-align:center;background:#475C1D;color:#fff;padding:8px 12px;border-radius:999px;font-size:12px;font-weight:700;text-decoration:none;">
                                     Ver detalle de la siembra &rarr;

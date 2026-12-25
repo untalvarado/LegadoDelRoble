@@ -5,6 +5,18 @@
 {% endblock %}
 
 {% block main %}
+    {% if siembras_pendientes|default(0) > 0 and is_granted('ROLE_GESTOR_CAMPO') %}
+        <div class="alert alert-warning d-flex flex-wrap align-items-center justify-content-between gap-3 shadow-sm mb-4" role="alert">
+            <div>
+                <strong>🌱 {{ siembras_pendientes }} {{ siembras_pendientes == 1 ? 'siembra comunitaria pendiente' : 'siembras comunitarias pendientes' }} de aprobación</strong>
+                <div class="small text-muted">Recibidas desde el formulario público. Revísalas y activa "Visible en el mapa" para publicarlas.</div>
+            </div>
+            <a href="{{ url_siembras_admin }}" class="btn btn-sm btn-success fw-semibold">
+                Revisar siembras pendientes &rarr;
+            </a>
+        </div>
+    {% endif %}
+
     <div class="row g-4 mb-4">
         <div class="col-md-4 col-xl-2">
             <div class="card border-0 shadow-sm h-100">

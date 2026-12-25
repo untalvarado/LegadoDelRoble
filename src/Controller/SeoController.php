@@ -26,6 +26,7 @@ class SeoController extends AbstractController
         $rutasBase = [
             ['route' => 'app_home', 'changefreq' => 'weekly', 'priority' => '1.0'],
             ['route' => 'app_mapa', 'changefreq' => 'weekly', 'priority' => '0.9'],
+            ['route' => 'app_mapa_registrar', 'changefreq' => 'monthly', 'priority' => '0.8'],
             ['route' => 'app_blog', 'changefreq' => 'weekly', 'priority' => '0.9'],
             ['route' => 'app_galeria', 'changefreq' => 'weekly', 'priority' => '0.8'],
             ['route' => 'app_general_robleton', 'changefreq' => 'monthly', 'priority' => '0.7'],
@@ -164,6 +165,7 @@ class SeoController extends AbstractController
             '## Secciones Principales',
             sprintf('- [Inicio](%s): Portada e indicadores de impacto.', $this->generateUrl('app_home', [], UrlGeneratorInterface::ABSOLUTE_URL)),
             sprintf('- [El Mapa del Legado](%s): Mapa interactivo con coordenadas GPS reales de cada jornada de siembra.', $this->generateUrl('app_mapa', [], UrlGeneratorInterface::ABSOLUTE_URL)),
+            sprintf('- [Registrar Siembra en el Mapa](%s): Formulario comunitario para agregar árboles sembrados al mapa oficial con moderación y bono del 10%% de descuento.', $this->generateUrl('app_mapa_registrar', [], UrlGeneratorInterface::ABSOLUTE_URL)),
             sprintf('- [El General Robleton / Nosotros](%s): Historia del fundador y propósito de El Legado del Roble.', $this->generateUrl('app_general_robleton', [], UrlGeneratorInterface::ABSOLUTE_URL)),
             sprintf('- [El Diario de Robleton](%s): Blog oficial con crónicas de siembra y educación ambiental.', $this->generateUrl('app_blog', [], UrlGeneratorInterface::ABSOLUTE_URL)),
             sprintf('- [Galería de Fotos](%s): Álbumes fotográficos del vivero, germinación y jornadas.', $this->generateUrl('app_galeria', [], UrlGeneratorInterface::ABSOLUTE_URL)),

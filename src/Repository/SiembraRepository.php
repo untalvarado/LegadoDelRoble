@@ -44,4 +44,9 @@ class SiembraRepository extends ServiceEntityRepository
             'totalJornadas' => count($siembras),
         ];
     }
+
+    public function contarPendientesRevision(): int
+    {
+        return $this->count(['publicado' => false]);
+    }
 }

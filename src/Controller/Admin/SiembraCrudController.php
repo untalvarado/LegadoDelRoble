@@ -46,7 +46,7 @@ class SiembraCrudController extends AbstractCrudController
         return $crud
             ->setEntityLabelInSingular('Siembra')
             ->setEntityLabelInPlural('Siembras (Mapa del Legado)')
-            ->setDefaultSort(['fechaSiembra' => 'DESC', 'id' => 'DESC'])
+            ->setDefaultSort(['publicado' => 'ASC', 'fechaSiembra' => 'DESC', 'id' => 'DESC'])
             ->setPaginatorPageSize(25);
     }
 
@@ -105,6 +105,19 @@ class SiembraCrudController extends AbstractCrudController
         yield TextareaField::new('videosYoutube', 'Videos de YouTube (uno por línea)')
             ->setRequired(false)
             ->setHelp('Los videos se mostrarán embebidos dentro de la ficha de detalle al hacer clic en la siembra.')
+            ->hideOnIndex();
+
+        yield FormField::addFieldset('Registro Comunitario y Cupón 10%')
+            ->setHelp('Datos enviados cuando un miembro de la comunidad registra sus árboles desde el formulario público.');
+        yield TextField::new('reportadoPorNombre', 'Sembrador / Guardián')
+            ->setRequired(false)
+            ->setHelp('Si se llena, aparece públicamente junto al árbol en el mapa.');
+        yield TextField::new('reportadoPorEmail', 'Correo del participante (privado)')
+            ->setRequired(false)
+            ->hideOnIndex();
+        yield TextField::new('codigoDescuentoEnviado', 'Código 10% asignado')
+            ->setRequired(false)
+            ->setHelp('Código único enviado al participante para validar su 10% de descuento en compras.')
             ->hideOnIndex();
     }
 

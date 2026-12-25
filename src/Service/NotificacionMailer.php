@@ -3,6 +3,7 @@
 namespace App\Service;
 
 use App\Entity\Pedido;
+use App\Entity\Siembra;
 use App\Entity\SolicitudEmpresa;
 use App\Repository\ConfiguracionSitioRepository;
 use Symfony\Component\Mailer\MailerInterface;
@@ -100,6 +101,93 @@ class NotificacionMailer
             $this->mailer->send($email);
         } catch (\Throwable) {
             // No interrumpir la experiencia del cliente si SMTP falla
+        }
+    }
+
+    public function notificarSiembraComunitaria(Siembra $siembra): void
+    {
+        $config = $this->configRepository->obtenerActual();
+        $destino = $config->getCorreoNotificaciones();
+        $remitente = $config->getCorreoRemitente() ?: $destino;
+
+        if (!$destino || !$remitente) {
+            return;
+        }
+
+        // 1. Aviso interno al equipo para moderación
+        $cuerpoEquipo = implode("\n", [
+            'Nueva siembra comunitaria enviada desde el formulario público (PENDIENTE DE APROBACIÓN):',
+            '',
+            'Lugar: ' . $siembra->getNombreLugar(),
+            'Municipio / Zona: ' . ($siembra->getMunicipio() ?: 'No especificado'),
+            'Fecha de siembra: ' . $siembra->getFechaSiembra()->format('d/m/Y'),
+            'Plantas sembradas: ' . $siembra->getNumeroPlantas(),
+            'Especie principal: ' . $siembra->getEspeciePrincipal(),
+            'Coordenadas GPS: ' . $siembra->getLatitud() . ', ' . $siembra->getLongitud(),
+            'Google Maps: ' . ($siembra->getUrlGoogleMapsOriginal() ?: $siembra->getGoogleMapsNavUrl()),
+            '',
+            'Reportado por: ' . ($siembra->getReportadoPorNombre() ?: 'No indicado'),
+            'Correo del participante: ' . ($siembra->getReportadoPorEmail() ?: 'No indicado'),
+            'Código 10% asignado: ' . ($siembra->getCodigoDescuentoEnviado() ?: 'N/A'),
+            'Notas: ' . ($siembra->getDescripcion() ?: 'Sin notas'),
+            '',
+            'Para aprobarla y mostrarla en El Mapa del Legado:',
+            'Ingresa al Panel Admin → Siembras (Mapa) y activa "Visible en el mapa".',
+        ]);
+
+        try {
+            $mailEquipo = (new Email())
+                ->from($remitente)
+                ->to($destino)
+                ->subject(sprintf('[Nueva Siembra por Aprobar] %s (%d plantas)', $siembra->getNombreLugar(), $siembra->getNumeroPlantas()))
+                ->text($cuerpoEquipo);
+
+            if ($siembra->getReportadoPorEmail()) {
+                $mailEquipo->replyTo($siembra->getReportadoPorEmail());
+            }
+
+            $this->mailer->send($mailEquipo);
+        } catch (\Throwable) {
+            // No bloquear el registro si SMTP aún no está activo
+        }
+
+        // 2. Correo de agradecimiento + código de 10% de descuento al participante
+        if ($siembra->getReportadoPorEmail()) {
+            $nombre = $siembra->getReportadoPorNombre() ?: 'Guardián del Roble';
+            $codigo = $siembra->getCodigoDescuentoEnviado() ?: 'ROBLE10';
+
+            $cuerpoParticipante = implode("\n", [
+                sprintf('¡Hola %s!', $nombre),
+                '',
+                '¡Gracias por registrar tus árboles en El Mapa del Legado de ' . $config->getNombreSitio() . '!',
+                '',
+                'Hemos recibido los datos de tu siembra:',
+                '- Lugar: ' . $siembra->getNombreLugar(),
+                '- Plantas registradas: ' . $siembra->getNumeroPlantas() . ' (' . $siembra->getEspeciePrincipal() . ')',
+                '- Fecha: ' . $siembra->getFechaSiembra()->format('d/m/Y'),
+                '',
+                'Nuestro equipo revisará la ubicación y muy pronto tu nombre aparecerá junto a tu árbol en nuestro mapa oficial.',
+                '',
+                'Como agradecimiento, aquí tienes tu código del 10% de descuento para tu próxima compra o adopción:',
+                'Código: ' . $codigo,
+                '(Indícalo en las notas de tu próximo pedido o al escribirnos por WhatsApp).',
+                '',
+                '¡Gracias por ayudarnos a construir este bosque juntos!',
+                $config->getNombreSitio(),
+            ]);
+
+            try {
+                $mailParticipante = (new Email())
+                    ->from($remitente)
+                    ->to($siembra->getReportadoPorEmail())
+                    ->replyTo($destino)
+                    ->subject('¡Gracias por poner tus robles en El Mapa del Legado! (Tu código 10%)')
+                    ->text($cuerpoParticipante);
+
+                $this->mailer->send($mailParticipante);
+            } catch (\Throwable) {
+                // No interrumpir si SMTP no está configurado
+            }
         }
     }
 }
