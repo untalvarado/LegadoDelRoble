@@ -3,6 +3,8 @@
 namespace App\Controller\Admin;
 
 use App\Service\GoogleMapsUrlResolver;
+use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\ORM\Tools\SchemaTool;
 use Psr\Cache\CacheItemPoolInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
@@ -18,6 +20,7 @@ class MantenimientoController extends AbstractController
 {
     public function __construct(
         private readonly KernelInterface $kernel,
+        private readonly EntityManagerInterface $entityManager,
         #[Autowire(service: 'cache.app')]
         private readonly CacheItemPoolInterface $appCache,
     ) {
@@ -34,6 +37,24 @@ class MantenimientoController extends AbstractController
         }
 
         $detalles = [];
+        $errorEsquema = null;
+
+        // 0. Sincronizar esquema BD en modo seguro (saveMode=true: solo agrega tablas/columnas faltantes, nunca borra datos)
+        try {
+            $metadata = $this->entityManager->getMetadataFactory()->getAllMetadata();
+            if ($metadata !== []) {
+                $schemaTool = new SchemaTool($this->entityManager);
+                $sqlPendientes = $schemaTool->getUpdateSchemaSql($metadata, true);
+                if ($sqlPendientes !== []) {
+                    $schemaTool->updateSchema($metadata, true);
+                    $detalles[] = sprintf('BD sincronizada (%d cambio%s)', count($sqlPendientes), count($sqlPendientes) === 1 ? '' : 's');
+                } else {
+                    $detalles[] = 'BD al día';
+                }
+            }
+        } catch (\Throwable $e) {
+            $errorEsquema = $e->getMessage();
+        }
 
         // 1. Limpiar pool de caché de la aplicación
         if ($this->appCache->clear()) {
@@ -62,8 +83,12 @@ class MantenimientoController extends AbstractController
 
         $this->addFlash(
             'success',
-            sprintf('Caché limpiado correctamente (%s).', $detalles !== [] ? implode(', ', $detalles) : 'sin elementos pendientes')
+            sprintf('Mantenimiento completado (%s).', $detalles !== [] ? implode(', ', $detalles) : 'sin elementos pendientes')
         );
+
+        if ($errorEsquema !== null) {
+            $this->addFlash('warning', 'La caché se limpió, pero no se pudo verificar el esquema de BD: ' . $errorEsquema);
+        }
 
         return $this->redirectToRoute('admin');
     }

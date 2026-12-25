@@ -5,6 +5,15 @@
 {% endblock %}
 
 {% block main %}
+    {% if esquema_desactualizado|default(false) and is_granted('ROLE_ADMIN') %}
+        <div class="alert alert-danger d-flex flex-wrap align-items-center justify-content-between gap-3 shadow-sm mb-4" role="alert">
+            <div>
+                <strong>⚠️ La base de datos tiene cambios pendientes de sincronizar</strong>
+                <div class="small">Pulsa el botón <strong>Limpiar Caché</strong> en la barra superior para agregar automáticamente las tablas o columnas nuevas sin perder datos.</div>
+            </div>
+        </div>
+    {% endif %}
+
     {% if siembras_pendientes|default(0) > 0 and is_granted('ROLE_GESTOR_CAMPO') %}
         <div class="alert alert-warning d-flex flex-wrap align-items-center justify-content-between gap-3 shadow-sm mb-4" role="alert">
             <div>

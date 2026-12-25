@@ -40,25 +40,48 @@ class DashboardController extends AbstractDashboardController
 
     public function index(): Response
     {
-        $impacto = $this->siembraRepository->obtenerResumenImpacto();
-        $siembrasPendientes = $this->siembraRepository->contarPendientesRevision();
+        $esquemaDesactualizado = false;
+        $impacto = ['totalRobles' => 0, 'totalJornadas' => 0, 'totalMunicipios' => 0];
+        $siembrasPendientes = 0;
+        $conteos = [
+            'total_usuarios' => 0,
+            'total_menu' => 0,
+            'total_bloques' => 0,
+            'total_articulos' => 0,
+            'total_albumes' => 0,
+            'total_fotos' => 0,
+            'total_pedidos' => 0,
+            'total_b2b' => 0,
+        ];
+
+        try {
+            $impacto = $this->siembraRepository->obtenerResumenImpacto();
+            $siembrasPendientes = $this->siembraRepository->contarPendientesRevision();
+            $conteos = [
+                'total_usuarios' => $this->userRepository->count([]),
+                'total_menu' => $this->menuRepository->count([]),
+                'total_bloques' => $this->bloqueRepository->count([]),
+                'total_articulos' => $this->articuloRepository->count([]),
+                'total_albumes' => $this->albumRepository->count([]),
+                'total_fotos' => $this->fotoRepository->count([]),
+                'total_pedidos' => $this->pedidoRepository->count([]),
+                'total_b2b' => $this->solicitudEmpresaRepository->count([]),
+            ];
+        } catch (\Throwable) {
+            $esquemaDesactualizado = true;
+        }
+
         $urlSiembrasAdmin = $this->adminUrlGenerator
             ->setController(SiembraCrudController::class)
             ->setAction('index')
             ->generateUrl();
 
         return $this->render('admin/dashboard.html.twig', [
-            'total_usuarios' => $this->userRepository->count([]),
-            'total_menu' => $this->menuRepository->count([]),
-            'total_bloques' => $this->bloqueRepository->count([]),
-            'total_articulos' => $this->articuloRepository->count([]),
-            'total_albumes' => $this->albumRepository->count([]),
-            'total_fotos' => $this->fotoRepository->count([]),
-            'total_pedidos' => $this->pedidoRepository->count([]),
-            'total_b2b' => $this->solicitudEmpresaRepository->count([]),
+            ...$conteos,
             'impacto' => $impacto,
             'siembras_pendientes' => $siembrasPendientes,
             'url_siembras_admin' => $urlSiembrasAdmin,
+            'esquema_desactualizado' => $esquemaDesactualizado,
         ]);
     }
 
