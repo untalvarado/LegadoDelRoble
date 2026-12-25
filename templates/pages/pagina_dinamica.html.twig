@@ -1,0 +1,32 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ pagina_entidad.seoTitle }}{% endblock %}
+
+{% block meta_description %}{{ pagina_entidad.seoDescription }}{% endblock %}
+
+{% block og_title %}{{ pagina_entidad.seoTitle }}{% endblock %}
+
+{% block body %}
+    {% if pagina_entidad.mostrarCabecera %}
+        <section class="border-b border-roble-corteza/10 bg-patron-hojas">
+            <div class="mx-auto max-w-5xl px-4 py-12 sm:px-6 lg:px-8">
+                <h1 class="text-3xl font-bold text-roble-corteza sm:text-5xl">{{ pagina_entidad.titulo }}</h1>
+                {% if pagina_entidad.subtitulo %}
+                    <p class="mt-4 max-w-3xl text-lg leading-relaxed text-roble-corteza/80">{{ pagina_entidad.subtitulo }}</p>
+                {% endif %}
+            </div>
+        </section>
+    {% endif %}
+
+    {% if pagina_entidad.contenido %}
+        <section class="mx-auto max-w-5xl px-4 py-10 sm:px-6 lg:px-8">
+            <div class="rounded-3xl border border-roble-corteza/10 bg-white p-7 sm:p-10 shadow-xs space-y-5 text-base leading-relaxed text-roble-corteza/85 [&_h2]:font-display [&_h2]:text-2xl [&_h2]:font-bold [&_h2]:text-roble-corteza [&_h3]:font-display [&_h3]:text-xl [&_h3]:font-bold [&_a]:text-roble-bosque [&_a]:underline [&_ul]:list-disc [&_ul]:pl-6">
+                {{ pagina_entidad.contenido|raw }}
+            </div>
+        </section>
+    {% endif %}
+
+    {% for bloque in bloques_personalizados %}
+        {% include 'bloques/_bloque.html.twig' with { bloque: bloque } only %}
+    {% endfor %}
+{% endblock %}

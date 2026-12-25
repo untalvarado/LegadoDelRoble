@@ -75,14 +75,15 @@ class ConfiguracionSitioCrudController extends AbstractCrudController
             ->setUploadDir('public/uploads/identidad')
             ->setUploadedFileNamePattern('favicon-[timestamp].[extension]')
             ->setRequired(false)
-            ->setHelp('Por defecto usa favicon.png.');
+            ->setFormTypeOption('attr', ['accept' => '.png,.ico,.svg,.webp,image/png,image/x-icon,image/svg+xml,image/webp'])
+            ->setHelp('Acepta PNG, ICO, SVG o WebP. Por defecto usa favicon.png.');
         yield ImageField::new('faviconAdmin', 'Favicon del Panel Admin')
             ->setBasePath('uploads/identidad')
             ->setUploadDir('public/uploads/identidad')
             ->setUploadedFileNamePattern('favicon-admin-[timestamp].[extension]')
             ->setRequired(false)
-            ->setHelp('Por defecto usa favicon_admin.png.')
-            ->hideOnIndex();
+            ->setFormTypeOption('attr', ['accept' => '.png,.ico,.svg,.webp,image/png,image/x-icon,image/svg+xml,image/webp'])
+            ->setHelp('Acepta PNG, ICO, SVG o WebP. Por defecto usa favicon_admin.png.');
 
         yield FormField::addFieldset('Botón Principal del Header');
         yield BooleanField::new('mostrarBotonHeader', 'Mostrar botón CTA en el Header')

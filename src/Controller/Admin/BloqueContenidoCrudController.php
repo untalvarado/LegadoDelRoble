@@ -7,6 +7,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Filters;
 use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractCrudController;
+use EasyCorp\Bundle\EasyAdminBundle\Field\AssociationField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\BooleanField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\ChoiceField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\FormField;
@@ -52,9 +53,12 @@ class BloqueContenidoCrudController extends AbstractCrudController
     {
         yield FormField::addFieldset('Ubicación y Traslado')
             ->setHelp('Cambia el campo "Página" y el "Orden" para trasladar este bloque a cualquier sección del sitio.');
-        yield ChoiceField::new('pagina', 'Página')
+        yield ChoiceField::new('pagina', 'Página fija')
             ->setChoices(BloqueContenido::PAGINAS)
             ->renderAsBadges();
+        yield AssociationField::new('paginaPersonalizada', 'O página personalizada')
+            ->setRequired(false)
+            ->setHelp('Si eliges una página creada en "Páginas Personalizadas", este bloque se trasladará allí en lugar de la página fija.');
         yield ChoiceField::new('tipo', 'Diseño del bloque')
             ->setChoices(BloqueContenido::TIPOS);
         yield IntegerField::new('orden', 'Orden')

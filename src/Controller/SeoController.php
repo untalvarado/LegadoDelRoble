@@ -5,6 +5,7 @@ namespace App\Controller;
 use App\Repository\AlbumGaleriaRepository;
 use App\Repository\ArticuloBlogRepository;
 use App\Repository\ConfiguracionSitioRepository;
+use App\Repository\PaginaRepository;
 use App\Repository\SiembraRepository;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
@@ -18,6 +19,7 @@ class SeoController extends AbstractController
         ArticuloBlogRepository $articuloRepository,
         AlbumGaleriaRepository $albumRepository,
         SiembraRepository $siembraRepository,
+        PaginaRepository $paginaRepository,
     ): Response {
         $urls = [];
 
@@ -65,6 +67,15 @@ class SeoController extends AbstractController
                 'lastmod' => $siembra->getActualizadoEn()->format('Y-m-d'),
                 'changefreq' => 'monthly',
                 'priority' => '0.8',
+            ];
+        }
+
+        foreach ($paginaRepository->findPublicadas() as $pag) {
+            $urls[] = [
+                'loc' => $this->generateUrl('app_pagina_dinamica', ['slug' => $pag->getSlug()], UrlGeneratorInterface::ABSOLUTE_URL),
+                'lastmod' => $pag->getActualizadaEn()->format('Y-m-d'),
+                'changefreq' => 'monthly',
+                'priority' => '0.7',
             ];
         }
 
@@ -123,12 +134,14 @@ class SeoController extends AbstractController
         ArticuloBlogRepository $articuloRepository,
         AlbumGaleriaRepository $albumRepository,
         SiembraRepository $siembraRepository,
+        PaginaRepository $paginaRepository,
     ): Response {
         $sitio = $configRepository->obtenerActual();
         $resumen = $siembraRepository->obtenerResumenImpacto();
         $siembras = $siembraRepository->findPublicadas();
         $articulos = $articuloRepository->findPublicados();
         $albumes = $albumRepository->findPublicadosConFotos();
+        $paginas = $paginaRepository->findPublicadas();
 
         $lineas = [
             '# ' . $sitio->getNombreSitio(),
@@ -197,6 +210,19 @@ class SeoController extends AbstractController
                     $this->generateUrl('app_galeria_album', ['slug' => $al->getSlug()], UrlGeneratorInterface::ABSOLUTE_URL),
                     $al->getCantidadFotosPublicadas(),
                     $al->getDescripcion() ?: 'Registro fotográfico de El Legado del Roble.',
+                );
+            }
+        }
+
+        if ($paginas !== []) {
+            $lineas[] = '';
+            $lineas[] = '## Páginas Adicionales';
+            foreach ($paginas as $pag) {
+                $lineas[] = sprintf(
+                    '- [%s](%s): %s',
+                    $pag->getTitulo(),
+                    $this->generateUrl('app_pagina_dinamica', ['slug' => $pag->getSlug()], UrlGeneratorInterface::ABSOLUTE_URL),
+                    $pag->getSeoDescription(),
                 );
             }
         }

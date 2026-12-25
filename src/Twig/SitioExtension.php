@@ -56,6 +56,12 @@ class SitioExtension extends AbstractExtension
             return $elemento->getUrlExterna();
         }
 
+        if ($elemento->getPaginaPersonalizada() !== null) {
+            return $this->urlGenerator->generate('app_pagina_dinamica', [
+                'slug' => $elemento->getPaginaPersonalizada()->getSlug(),
+            ]);
+        }
+
         if ($elemento->getRutaInterna() !== null && $elemento->getRutaInterna() !== '') {
             try {
                 return $this->urlGenerator->generate($elemento->getRutaInterna());

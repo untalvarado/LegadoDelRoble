@@ -83,6 +83,8 @@ class DashboardController extends AbstractDashboardController
             ->setPermission('ROLE_GESTOR_CAMPO');
 
         yield MenuItem::section('Editorial y Contenidos')->setPermission('ROLE_EDITOR');
+        yield MenuItem::linkTo(PaginaCrudController::class, 'Páginas Personalizadas', 'fa fa-file-lines')
+            ->setPermission('ROLE_EDITOR');
         yield MenuItem::linkTo(ArticuloBlogCrudController::class, 'El Diario de Robleton', 'fa fa-pen-nib')
             ->setPermission('ROLE_EDITOR');
         yield MenuItem::linkTo(CategoriaBlogCrudController::class, 'Categorías del Blog', 'fa fa-tags')
