@@ -4,6 +4,7 @@ namespace App\Controller;
 
 use App\Repository\AlbumGaleriaRepository;
 use App\Repository\ArticuloBlogRepository;
+use App\Repository\ConfiguracionSitioRepository;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -63,18 +64,97 @@ class SeoController extends AbstractController
     public function robots(): Response
     {
         $sitemapUrl = $this->generateUrl('app_sitemap', [], UrlGeneratorInterface::ABSOLUTE_URL);
+        $llmsUrl = $this->generateUrl('app_llms_txt', [], UrlGeneratorInterface::ABSOLUTE_URL);
 
         $content = implode("\n", [
+            '# Políticas de rastreo para buscadores tradicionales y motores de respuesta IA (GEO)',
             'User-agent: *',
             'Allow: /',
             'Disallow: /admin',
             'Disallow: /ingresar',
             'Disallow: /salir',
             '',
+            'User-agent: OAI-SearchBot',
+            'Allow: /',
+            'Disallow: /admin',
+            '',
+            'User-agent: ChatGPT-User',
+            'Allow: /',
+            'Disallow: /admin',
+            '',
+            'User-agent: PerplexityBot',
+            'Allow: /',
+            'Disallow: /admin',
+            '',
+            'User-agent: ClaudeBot',
+            'Allow: /',
+            'Disallow: /admin',
+            '',
+            'User-agent: Google-Extended',
+            'Allow: /',
+            'Disallow: /admin',
+            '',
             'Sitemap: ' . $sitemapUrl,
+            '# Resumen estructurado para IA: ' . $llmsUrl,
             '',
         ]);
 
         return new Response($content, 200, ['Content-Type' => 'text/plain; charset=UTF-8']);
+    }
+
+    #[Route('/llms.txt', name: 'app_llms_txt', defaults: ['_format' => 'txt'], methods: ['GET'])]
+    public function llmsTxt(
+        ConfiguracionSitioRepository $configRepository,
+        ArticuloBlogRepository $articuloRepository,
+        AlbumGaleriaRepository $albumRepository,
+    ): Response {
+        $sitio = $configRepository->obtenerActual();
+        $articulos = $articuloRepository->findPublicados();
+        $albumes = $albumRepository->findPublicadosConFotos();
+
+        $lineas = [
+            '# ' . $sitio->getNombreSitio(),
+            '',
+            '> ' . $sitio->getDescripcionSeo(),
+            '',
+            '## Secciones Principales',
+            sprintf('- [Inicio](%s): Portada principal del sitio.', $this->generateUrl('app_home', [], UrlGeneratorInterface::ABSOLUTE_URL)),
+            sprintf('- [Nosotros](%s): Información institucional y preguntas frecuentes.', $this->generateUrl('app_nosotros', [], UrlGeneratorInterface::ABSOLUTE_URL)),
+            sprintf('- [Blog](%s): Publicaciones, guías y novedades.', $this->generateUrl('app_blog', [], UrlGeneratorInterface::ABSOLUTE_URL)),
+            sprintf('- [Galería](%s): Álbumes fotográficos optimizados en WebP.', $this->generateUrl('app_galeria', [], UrlGeneratorInterface::ABSOLUTE_URL)),
+            sprintf('- [Contacto](%s): Canales de comunicación.', $this->generateUrl('app_contacto', [], UrlGeneratorInterface::ABSOLUTE_URL)),
+        ];
+
+        if ($articulos !== []) {
+            $lineas[] = '';
+            $lineas[] = '## Artículos Publicados';
+            foreach (array_slice($articulos, 0, 15) as $art) {
+                $lineas[] = sprintf(
+                    '- [%s](%s) (%s): %s',
+                    $art->getTitulo(),
+                    $this->generateUrl('app_blog_detalle', ['slug' => $art->getSlug()], UrlGeneratorInterface::ABSOLUTE_URL),
+                    $art->getPublicadoEn()->format('Y-m-d'),
+                    $art->getExtracto(),
+                );
+            }
+        }
+
+        if ($albumes !== []) {
+            $lineas[] = '';
+            $lineas[] = '## Álbumes en la Galería';
+            foreach ($albumes as $al) {
+                $lineas[] = sprintf(
+                    '- [%s](%s) (%d fotos): %s',
+                    $al->getTitulo(),
+                    $this->generateUrl('app_galeria_album', ['slug' => $al->getSlug()], UrlGeneratorInterface::ABSOLUTE_URL),
+                    $al->getCantidadFotosPublicadas(),
+                    $al->getDescripcion() ?: 'Colección fotográfica.',
+                );
+            }
+        }
+
+        $lineas[] = '';
+
+        return new Response(implode("\n", $lineas), 200, ['Content-Type' => 'text/plain; charset=UTF-8']);
     }
 }

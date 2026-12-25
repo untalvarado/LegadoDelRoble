@@ -90,8 +90,12 @@ class ArticuloBlogCrudController extends AbstractCrudController
         yield TextEditorField::new('contenido', 'Contenido del artículo')
             ->hideOnIndex();
 
-        yield FormField::addFieldset('SEO Avanzado (Opcional)')
+        yield FormField::addFieldset('SEO y GEO (Optimización para Buscadores e IA)')
             ->setHelp('Si se dejan vacíos, se utilizan automáticamente el título y el extracto.');
+        yield TextareaField::new('resumenClave', 'Puntos clave / Resumen rápido GEO (uno por línea)')
+            ->setRequired(false)
+            ->setHelp('Se muestra en un recuadro "En resumen" al inicio del artículo para facilitar lectura rápida y citas por motores de IA.')
+            ->hideOnIndex();
         yield TextField::new('metaTitulo', 'Meta Título (Google)')
             ->setRequired(false)
             ->hideOnIndex();

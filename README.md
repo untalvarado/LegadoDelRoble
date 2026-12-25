@@ -11,7 +11,7 @@ Plantilla base neutra y reutilizable lista para clonar y lanzar nuevos sitios we
 * **Blog completo (`/blog`):** categorías, búsqueda, tiempo de lectura, editor enriquecido y botones para compartir.
 * **Galería de fotos WebP + Lightbox (`/galeria`):** álbumes y compresión/conversión automática a WebP con PHP GD.
 * **Roles RBAC + botón Limpiar Caché:** `ROLE_ADMIN` (control total + botón limpiar caché junto al nombre de usuario), `ROLE_EDITOR` (blog, galería y bloques, sin acceso a caché ni usuarios) y `ROLE_COLABORADOR` (galería).
-* **SEO técnico completo:** `/sitemap.xml` dinámico, `/robots.txt`, `<link rel="canonical">`, Open Graph, Twitter Cards, JSON-LD (`Organization`, `BlogPosting`, `ImageGallery`) y campos `metaTitulo` / `metaDescripcion`.
+* **SEO y GEO (IA) completos:** `/sitemap.xml` dinámico, `/robots.txt` con directivas para crawlers de IA, `/llms.txt` dinámico, `<link rel="canonical">`, Open Graph, Twitter Cards, JSON-LD `@graph` (`Organization`, `WebSite`, `BlogPosting`, `ImageGallery`, `FAQPage`, `BreadcrumbList`), puntos clave GEO en artículos y campos `metaTitulo` / `metaDescripcion`.
 * **CI/CD hacia Hostinger:** workflow listo en `.github/workflows/deploy-hostinger.yml` y guía en `docs/DESPLIEGUE_HOSTINGER.md`.
 
 ## Cómo crear un nuevo proyecto desde esta rama

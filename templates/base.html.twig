@@ -32,6 +32,7 @@
 
         <link rel="icon" href="{{ asset(sitio.faviconPublicPath) }}">
         <link rel="apple-touch-icon" href="{{ asset(sitio.faviconPublicPath) }}">
+        <link rel="alternate" type="text/markdown" title="Resumen estructurado para IA (llms.txt)" href="{{ url('app_llms_txt') }}">
 
         {% block structured_data %}
             {% set redes = [] %}
@@ -41,12 +42,30 @@
             <script type="application/ld+json">
                 {{ {
                     '@context': 'https://schema.org',
-                    '@type': 'Organization',
-                    'name': sitio.nombreSitio,
-                    'description': sitio.descripcionSeo,
-                    'url': app.request.schemeAndHttpHost,
-                    'logo': app.request.schemeAndHttpHost ~ asset(sitio.logoHeaderPublicPath),
-                    'sameAs': redes
+                    '@graph': [
+                        {
+                            '@type': 'Organization',
+                            '@id': app.request.schemeAndHttpHost ~ '/#organization',
+                            'name': sitio.nombreSitio,
+                            'description': sitio.descripcionSeo,
+                            'url': app.request.schemeAndHttpHost,
+                            'logo': app.request.schemeAndHttpHost ~ asset(sitio.logoHeaderPublicPath),
+                            'sameAs': redes
+                        },
+                        {
+                            '@type': 'WebSite',
+                            '@id': app.request.schemeAndHttpHost ~ '/#website',
+                            'url': app.request.schemeAndHttpHost,
+                            'name': sitio.nombreSitio,
+                            'inLanguage': 'es',
+                            'publisher': { '@id': app.request.schemeAndHttpHost ~ '/#organization' },
+                            'potentialAction': {
+                                '@type': 'SearchAction',
+                                'target': url('app_blog') ~ '?q={search_term_string}',
+                                'query-input': 'required name=search_term_string'
+                            }
+                        }
+                    ]
                 }|json_encode(constant('JSON_UNESCAPED_SLASHES') b-or constant('JSON_UNESCAPED_UNICODE'))|raw }}
             </script>
         {% endblock %}

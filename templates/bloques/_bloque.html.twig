@@ -201,6 +201,54 @@
         </div>
     </section>
 
+{% elseif bloque.tipo == 'faq' %}
+    <section class="{{ fondo_clases }}">
+        <div class="mx-auto max-w-4xl px-4 py-14 sm:px-6 lg:px-8">
+            <div class="max-w-2xl">
+                {% if bloque.etiqueta %}
+                    <p class="text-xs font-bold uppercase tracking-widest {{ es_oscuro ? 'text-sky-300' : 'text-brand-accent' }}">{{ bloque.etiqueta }}</p>
+                {% endif %}
+                <h2 class="mt-2 text-3xl font-extrabold sm:text-4xl">{{ bloque.titulo }}</h2>
+                {% if bloque.subtitulo %}
+                    <p class="mt-3 text-base leading-relaxed {{ es_oscuro ? 'text-slate-300' : 'text-brand-muted' }}">{{ bloque.subtitulo }}</p>
+                {% endif %}
+            </div>
+
+            {% if items|length > 0 %}
+                {% set faq_entities = [] %}
+                <div class="mt-8 space-y-3">
+                    {% for item in items %}
+                        {% set faq_entities = faq_entities|merge([{
+                            '@type': 'Question',
+                            'name': item.titulo,
+                            'acceptedAnswer': {
+                                '@type': 'Answer',
+                                'text': item.texto
+                            }
+                        }]) %}
+                        <details class="group rounded-2xl border {{ es_oscuro ? 'border-white/15 bg-white/10' : 'border-brand-ink/10 bg-white' }} p-5 shadow-xs">
+                            <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-lg font-bold">
+                                <span>{{ item.titulo }}</span>
+                                <span aria-hidden="true" class="shrink-0 text-brand-accent transition-transform group-open:rotate-45 text-xl">+</span>
+                            </summary>
+                            <p class="mt-3 text-sm leading-relaxed {{ es_oscuro ? 'text-slate-300' : 'text-brand-muted' }}">
+                                {{ item.texto }}
+                            </p>
+                        </details>
+                    {% endfor %}
+                </div>
+
+                <script type="application/ld+json">
+                    {{ {
+                        '@context': 'https://schema.org',
+                        '@type': 'FAQPage',
+                        'mainEntity': faq_entities
+                    }|json_encode(constant('JSON_UNESCAPED_SLASHES') b-or constant('JSON_UNESCAPED_UNICODE'))|raw }}
+                </script>
+            {% endif %}
+        </div>
+    </section>
+
 {% else %}
     <section class="mx-auto max-w-5xl px-4 py-12 sm:px-6 lg:py-16">
         <div class="rounded-3xl border border-brand-ink/10 {{ es_oscuro ? 'bg-brand-primary-dark text-slate-100' : 'bg-white text-brand-ink' }} p-8 shadow-sm sm:p-12">

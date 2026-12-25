@@ -142,6 +142,20 @@ class InicializarSitioCommand extends Command
                 'botonPrincipalUrl' => '/blog',
             ],
             [
+                'codigo' => 'nosotros_faq',
+                'pagina' => 'nosotros',
+                'tipo' => BloqueContenido::TIPO_FAQ,
+                'estiloFondo' => 'claro',
+                'orden' => 20,
+                'etiqueta' => 'Preguntas frecuentes',
+                'titulo' => 'Preguntas Frecuentes',
+                'subtitulo' => 'Bloque FAQ editable con datos estructurados FAQPage para buscadores y motores de IA.',
+                'items' => implode("\n", [
+                    '¿Cómo personalizo los colores y logos? | Edita los colores en assets/styles/app.css y sube tus logos y favicons desde Panel Admin → Identidad y Redes.',
+                    '¿Se pueden mover bloques entre páginas? | Sí. Desde Panel Admin → Bloques de Contenido solo cambia el campo Página y el Orden.',
+                ]),
+            ],
+            [
                 'codigo' => 'contacto_intro',
                 'pagina' => 'contacto',
                 'tipo' => BloqueContenido::TIPO_TEXTO_SIMPLE,
@@ -211,6 +225,7 @@ class InicializarSitioCommand extends Command
                     ->setCategoria($catGeneral)
                     ->setAutorNombre('Equipo Editorial')
                     ->setExtracto('Este es un artículo de ejemplo con SEO técnico, Open Graph y JSON-LD listos. Edítalo o elimínalo desde /admin.')
+                    ->setResumenClave("Base administrable con Symfony 7, Blog, Galería WebP y bloques editables.\nIncluye SEO técnico y GEO (llms.txt, robots IA, Schema.org y FAQPage).")
                     ->setContenido('<p>Tu plataforma cuenta con <strong>Blog</strong>, <strong>Galería de fotos optimizada en WebP</strong>, <strong>Bloques de contenido trasladables entre páginas</strong>, <strong>Roles de usuario</strong> y <strong>SEO técnico</strong> (<code>sitemap.xml</code>, <code>robots.txt</code>, Canonical y Schema.org).</p><p>Inicia sesión en <code>/ingresar</code> para personalizar la identidad y publicar tu propio contenido.</p>')
                     ->setImagenPorDefecto('images/brand/og-share.svg')
                     ->setDestacado(true)

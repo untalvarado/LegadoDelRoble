@@ -10,7 +10,7 @@ use Doctrine\Migrations\AbstractMigration;
 /**
  * Auto-generated Migration: Please modify to your needs!
  */
-final class Version20261225032613 extends AbstractMigration
+final class Version20261225035039 extends AbstractMigration
 {
     public function getDescription(): string
     {
@@ -22,7 +22,7 @@ final class Version20261225032613 extends AbstractMigration
         // this up() migration is auto-generated, please modify it to your needs
         $this->addSql('CREATE TABLE albumes_galeria (id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, titulo VARCHAR(160) NOT NULL, slug VARCHAR(180) NOT NULL, descripcion CLOB DEFAULT NULL, meta_titulo VARCHAR(160) DEFAULT NULL, meta_descripcion VARCHAR(320) DEFAULT NULL, fecha_evento DATE DEFAULT NULL, imagen_portada VARCHAR(255) DEFAULT NULL, imagen_por_defecto VARCHAR(255) DEFAULT NULL, orden INTEGER NOT NULL, publicado BOOLEAN NOT NULL, creado_en DATETIME NOT NULL)');
         $this->addSql('CREATE UNIQUE INDEX UNIQ_B5A21E9F989D9B62 ON albumes_galeria (slug)');
-        $this->addSql('CREATE TABLE articulos_blog (id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, titulo VARCHAR(200) NOT NULL, slug VARCHAR(220) NOT NULL, extracto CLOB NOT NULL, contenido CLOB NOT NULL, imagen_portada VARCHAR(255) DEFAULT NULL, imagen_por_defecto VARCHAR(255) DEFAULT NULL, autor_nombre VARCHAR(120) NOT NULL, meta_titulo VARCHAR(160) DEFAULT NULL, meta_descripcion VARCHAR(320) DEFAULT NULL, destacado BOOLEAN NOT NULL, publicado BOOLEAN NOT NULL, publicado_en DATETIME NOT NULL, creado_en DATETIME NOT NULL, actualizado_en DATETIME NOT NULL, categoria_id INTEGER DEFAULT NULL, CONSTRAINT FK_BAEED55A3397707A FOREIGN KEY (categoria_id) REFERENCES categorias_blog (id) ON DELETE SET NULL NOT DEFERRABLE INITIALLY IMMEDIATE)');
+        $this->addSql('CREATE TABLE articulos_blog (id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, titulo VARCHAR(200) NOT NULL, slug VARCHAR(220) NOT NULL, extracto CLOB NOT NULL, contenido CLOB NOT NULL, imagen_portada VARCHAR(255) DEFAULT NULL, imagen_por_defecto VARCHAR(255) DEFAULT NULL, autor_nombre VARCHAR(120) NOT NULL, meta_titulo VARCHAR(160) DEFAULT NULL, meta_descripcion VARCHAR(320) DEFAULT NULL, resumen_clave CLOB DEFAULT NULL, destacado BOOLEAN NOT NULL, publicado BOOLEAN NOT NULL, publicado_en DATETIME NOT NULL, creado_en DATETIME NOT NULL, actualizado_en DATETIME NOT NULL, categoria_id INTEGER DEFAULT NULL, CONSTRAINT FK_BAEED55A3397707A FOREIGN KEY (categoria_id) REFERENCES categorias_blog (id) ON DELETE SET NULL NOT DEFERRABLE INITIALLY IMMEDIATE)');
         $this->addSql('CREATE UNIQUE INDEX UNIQ_BAEED55A989D9B62 ON articulos_blog (slug)');
         $this->addSql('CREATE INDEX IDX_BAEED55A3397707A ON articulos_blog (categoria_id)');
         $this->addSql('CREATE TABLE bloques_contenido (id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, codigo VARCHAR(80) DEFAULT NULL, pagina VARCHAR(40) NOT NULL, tipo VARCHAR(40) NOT NULL, estilo_fondo VARCHAR(30) NOT NULL, orden INTEGER NOT NULL, etiqueta VARCHAR(120) DEFAULT NULL, titulo VARCHAR(200) NOT NULL, subtitulo CLOB DEFAULT NULL, contenido CLOB DEFAULT NULL, imagen VARCHAR(255) DEFAULT NULL, imagen_por_defecto VARCHAR(255) DEFAULT NULL, imagen_nota_titulo VARCHAR(120) DEFAULT NULL, imagen_nota_texto CLOB DEFAULT NULL, boton_principal_texto VARCHAR(80) DEFAULT NULL, boton_principal_url VARCHAR(255) DEFAULT NULL, boton_secundario_texto VARCHAR(80) DEFAULT NULL, boton_secundario_url VARCHAR(255) DEFAULT NULL, items CLOB DEFAULT NULL, activo BOOLEAN NOT NULL, actualizado_en DATETIME NOT NULL)');

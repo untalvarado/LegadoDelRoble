@@ -75,9 +75,9 @@ class BloqueContenidoCrudController extends AbstractCrudController
         yield TextEditorField::new('contenido', 'Contenido enriquecido (opcional)')
             ->setRequired(false)
             ->hideOnIndex();
-        yield TextareaField::new('items', 'Ítems / Tarjetas o Indicadores (uno por línea)')
+        yield TextareaField::new('items', 'Ítems / Tarjetas, Indicadores o Preguntas FAQ (uno por línea)')
             ->setRequired(false)
-            ->setHelp('Para Hero (indicadores) usa: "Etiqueta | Valor". Para Pilares/Tarjetas usa: "Título | Descripción | /ruta | Texto enlace".')
+            ->setHelp('Hero: "Etiqueta | Valor". Pilares: "Título | Descripción | /ruta | Texto enlace". FAQ (GEO): "Pregunta | Respuesta".')
             ->hideOnIndex();
 
         yield FormField::addFieldset('Imagen del Bloque');
