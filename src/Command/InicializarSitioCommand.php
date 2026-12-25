@@ -2,10 +2,16 @@
 
 namespace App\Command;
 
+use App\Entity\AlbumGaleria;
+use App\Entity\ArticuloBlog;
 use App\Entity\BloqueContenido;
+use App\Entity\CategoriaBlog;
 use App\Entity\ConfiguracionSitio;
 use App\Entity\ElementoMenu;
+use App\Repository\AlbumGaleriaRepository;
+use App\Repository\ArticuloBlogRepository;
 use App\Repository\BloqueContenidoRepository;
+use App\Repository\CategoriaBlogRepository;
 use App\Repository\ConfiguracionSitioRepository;
 use App\Repository\ElementoMenuRepository;
 use Doctrine\ORM\EntityManagerInterface;
@@ -17,7 +23,7 @@ use Symfony\Component\Console\Style\SymfonyStyle;
 
 #[AsCommand(
     name: 'app:inicializar-sitio',
-    description: 'Carga la identidad base, menús de header/footer y bloques editables iniciales de forma idempotente',
+    description: 'Carga identidad neutra, menús, bloques editables, blog y galería iniciales de forma idempotente',
 )]
 class InicializarSitioCommand extends Command
 {
@@ -26,6 +32,9 @@ class InicializarSitioCommand extends Command
         private readonly ConfiguracionSitioRepository $configRepository,
         private readonly ElementoMenuRepository $menuRepository,
         private readonly BloqueContenidoRepository $bloqueRepository,
+        private readonly CategoriaBlogRepository $categoriaRepository,
+        private readonly ArticuloBlogRepository $articuloRepository,
+        private readonly AlbumGaleriaRepository $albumRepository,
     ) {
         parent::__construct();
     }
@@ -34,253 +43,197 @@ class InicializarSitioCommand extends Command
     {
         $io = new SymfonyStyle($input, $output);
 
-        $this->inicializarIdentidad($io);
-        $this->inicializarMenus($io);
-        $this->inicializarBloques($io);
-
-        $this->entityManager->flush();
-
-        $io->success('Identidad del sitio, menús y bloques de contenido iniciales listos.');
-
-        return Command::SUCCESS;
-    }
-
-    private function inicializarIdentidad(SymfonyStyle $io): void
-    {
-        if ($this->configRepository->count([]) > 0) {
-            $io->note('La identidad del sitio ya existe; se conservan los valores actuales.');
-
-            return;
+        if ($this->configRepository->count([]) === 0) {
+            $this->entityManager->persist(new ConfiguracionSitio());
+            $io->text('✓ Identidad neutra inicial creada.');
         }
 
-        $config = new ConfiguracionSitio();
-        $this->entityManager->persist($config);
-        $io->text('✓ Identidad del sitio creada con logo_header.png y favicons oficiales.');
-    }
+        if ($this->menuRepository->count([]) === 0) {
+            $items = [
+                ['Inicio', ElementoMenu::UBICACION_HEADER, 'app_home', null, 10],
+                ['Nosotros', ElementoMenu::UBICACION_HEADER, 'app_nosotros', null, 20],
+                ['Blog', ElementoMenu::UBICACION_HEADER, 'app_blog', null, 30],
+                ['Galería', ElementoMenu::UBICACION_HEADER, 'app_galeria', null, 40],
+                ['Contacto', ElementoMenu::UBICACION_HEADER, 'app_contacto', null, 50],
+                ['Inicio', ElementoMenu::UBICACION_FOOTER_1, 'app_home', null, 10],
+                ['Blog', ElementoMenu::UBICACION_FOOTER_1, 'app_blog', null, 20],
+                ['Galería', ElementoMenu::UBICACION_FOOTER_1, 'app_galeria', null, 30],
+                ['Nosotros', ElementoMenu::UBICACION_FOOTER_2, 'app_nosotros', null, 10],
+                ['Contacto', ElementoMenu::UBICACION_FOOTER_2, 'app_contacto', null, 20],
+                ['Acceso Administración', ElementoMenu::UBICACION_FOOTER_2, 'app_login', null, 30],
+            ];
 
-    private function inicializarMenus(SymfonyStyle $io): void
-    {
-        if ($this->menuRepository->count([]) > 0) {
-            $io->note('Los elementos de menú ya existen; se conservan los actuales.');
-
-            return;
+            foreach ($items as [$etiqueta, $ubicacion, $ruta, $url, $orden]) {
+                $this->entityManager->persist(
+                    (new ElementoMenu())
+                        ->setEtiqueta($etiqueta)
+                        ->setUbicacion($ubicacion)
+                        ->setRutaInterna($ruta)
+                        ->setUrlExterna($url)
+                        ->setOrden($orden)
+                        ->setActivo(true)
+                );
+            }
+            $io->text('✓ Enlaces base de menú y footer creados.');
         }
 
-        $items = [
-            // Header
-            ['Mapa del Legado', ElementoMenu::UBICACION_HEADER, 'app_mapa', null, 10],
-            ['Diario de Robleton', ElementoMenu::UBICACION_HEADER, 'app_blog', null, 20],
-            ['Galería', ElementoMenu::UBICACION_HEADER, 'app_galeria', null, 30],
-            ['General Robleton', ElementoMenu::UBICACION_HEADER, 'app_general_robleton', null, 35],
-            ['Adopta / Talleres', ElementoMenu::UBICACION_HEADER, 'app_tienda', null, 40],
-            ['Guardianes', ElementoMenu::UBICACION_HEADER, 'app_comunidad', null, 50],
-            ['Empresas', ElementoMenu::UBICACION_HEADER, 'app_empresas', null, 60],
-            // Footer Columna 1 (Explorar)
-            ['El Mapa del Legado', ElementoMenu::UBICACION_FOOTER_1, 'app_mapa', null, 10],
-            ['El Diario de Robleton', ElementoMenu::UBICACION_FOOTER_1, 'app_blog', null, 20],
-            ['Galería de Fotos', ElementoMenu::UBICACION_FOOTER_1, 'app_galeria', null, 30],
-            ['Plántulas y Talleres', ElementoMenu::UBICACION_FOOTER_1, 'app_tienda', null, 40],
-            // Footer Columna 2 (Comunidad)
-            ['El General Robleton', ElementoMenu::UBICACION_FOOTER_2, 'app_general_robleton', null, 5],
-            ['Guardianes del Bosque (Patreon)', ElementoMenu::UBICACION_FOOTER_2, 'app_comunidad', null, 10],
-            ['Alianzas para Empresas (B2B)', ElementoMenu::UBICACION_FOOTER_2, 'app_empresas', null, 20],
-            ['Acceso Administración', ElementoMenu::UBICACION_FOOTER_2, 'app_login', null, 30],
-        ];
-
-        foreach ($items as [$etiqueta, $ubicacion, $ruta, $url, $orden]) {
-            $elemento = (new ElementoMenu())
-                ->setEtiqueta($etiqueta)
-                ->setUbicacion($ubicacion)
-                ->setRutaInterna($ruta)
-                ->setUrlExterna($url)
-                ->setOrden($orden)
-                ->setActivo(true);
-            $this->entityManager->persist($elemento);
-        }
-
-        $io->text(sprintf('✓ %d enlaces de menú y footer creados.', count($items)));
-    }
-
-    private function inicializarBloques(SymfonyStyle $io): void
-    {
-        $definiciones = [
+        $bloques = [
             [
                 'codigo' => 'inicio_hero',
                 'pagina' => 'inicio',
                 'tipo' => BloqueContenido::TIPO_HERO,
-                'estiloFondo' => 'patron_hojas',
+                'estiloFondo' => 'patron_sutil',
                 'orden' => 10,
-                'etiqueta' => 'Reforestación viva · Boyacá, Colombia',
-                'titulo' => 'Sembramos robles andinos, construimos un legado que perdura.',
-                'subtitulo' => 'Más que sembrar árboles, conectamos comunidad, conocimiento y territorio. Sigue cada jornada en El Mapa del Legado, lee las crónicas del General Robleton y apoya directamente la restauración de nuestros bosques nativos.',
-                'imagenPorDefecto' => 'images/brand/logo-vertical-color.png',
-                'imagenNotaTitulo' => 'Trazabilidad abierta',
-                'imagenNotaTexto' => 'Cada punto de siembra con su fecha, especie, fotografías y coordenadas reales en campo.',
-                'botonPrincipalTexto' => 'Explorar El Mapa del Legado',
-                'botonPrincipalUrl' => '/mapa',
-                'botonSecundarioTexto' => 'Adoptar una Plántula',
-                'botonSecundarioUrl' => '/tienda',
+                'etiqueta' => 'Plantilla Base · Symfony 7 + EasyAdmin 5',
+                'titulo' => 'Construye y administra tu sitio web con total libertad.',
+                'subtitulo' => 'Edita la identidad, logos, menús, bloques de contenido trasladables entre páginas, blog y galería optimizada en WebP directamente desde el panel administrativo.',
+                'imagenPorDefecto' => 'images/brand/og-share.svg',
+                'imagenNotaTitulo' => 'Tema visual neutro personalizable',
+                'imagenNotaTexto' => 'Cambia los colores de marca en assets/styles/app.css y sube tus logos en /admin.',
+                'botonPrincipalTexto' => 'Explorar el Blog',
+                'botonPrincipalUrl' => '/blog',
+                'botonSecundarioTexto' => 'Ver Galería',
+                'botonSecundarioUrl' => '/galeria',
                 'items' => implode("\n", [
-                    'Robles sembrados | 219+',
-                    'Jornadas registradas | 9',
-                    'Especie protagonista | Roble Andino',
+                    'CMS Modular | 100% Editable',
+                    'Imágenes | WebP Automático',
+                    'SEO Técnico | Sitemap + Schema',
                 ]),
             ],
             [
                 'codigo' => 'inicio_pilares',
                 'pagina' => 'inicio',
                 'tipo' => BloqueContenido::TIPO_PILARES,
-                'estiloFondo' => 'crema',
+                'estiloFondo' => 'claro',
                 'orden' => 20,
-                'etiqueta' => 'Pilares de la plataforma',
-                'titulo' => 'El corazón digital de El Legado del Roble',
-                'subtitulo' => 'Todos nuestros bloques de contenido son editables y se pueden organizar o trasladar entre páginas desde el panel de administración.',
+                'etiqueta' => 'Módulos incluidos',
+                'titulo' => 'Todo lo esencial listo para lanzar tu proyecto',
+                'subtitulo' => 'Cada bloque se edita y puede trasladarse a otra página desde Panel Admin → Bloques de Contenido.',
                 'items' => implode("\n", [
-                    'El Mapa del Legado | Mapa interactivo editable desde base de datos con vista topográfica y satelital para recorrer cada finca, sede y vereda donde crecen nuestros robles andinos. | /mapa | Ir al mapa',
-                    'El Diario de Robleton | Blog oficial con historias de reforestación, cuidados de las plántulas, educación ecológica y novedades de la comunidad. | /blog | Leer el diario',
-                    'Galería de Fotos | Memoria visual de cada jornada de siembra, voluntariado y crecimiento de los árboles, conectada directamente con los puntos del mapa. | /galeria | Ver galería',
+                    'Blog Administrable | Categorías, búsqueda, tiempo de lectura, Open Graph y JSON-LD para compartir y posicionar en Google. | /blog | Ir al blog',
+                    'Galería WebP + Lightbox | Álbumes fotográficos con conversión automática a WebP y visor de pantalla completa accesible. | /galeria | Ver galería',
+                    'Control por Roles | Permisos separados para Administradores, Editores y Colaboradores con limpieza de caché protegida. | /nosotros | Conocer más',
                 ]),
             ],
             [
                 'codigo' => 'inicio_cta',
                 'pagina' => 'inicio',
                 'tipo' => BloqueContenido::TIPO_CTA_BANNER,
-                'estiloFondo' => 'bosque',
+                'estiloFondo' => 'oscuro',
                 'orden' => 30,
-                'etiqueta' => 'Súmate al movimiento',
-                'titulo' => 'Adopta plántulas, únete a Guardianes del Bosque o crea una alianza empresarial',
-                'subtitulo' => 'Facilitamos el aporte directo con pagos locales sencillos (Nequi, Bre-B y Daviplata), membresías en Patreon, merchandising oficial en Redbubble y programas de compensación para empresas.',
-                'botonPrincipalTexto' => 'Plántulas y Talleres',
-                'botonPrincipalUrl' => '/tienda',
-                'botonSecundarioTexto' => 'Alianzas B2B',
-                'botonSecundarioUrl' => '/empresas',
+                'etiqueta' => 'Listo para personalizar',
+                'titulo' => 'Adapta esta base a la identidad de tu próximo proyecto',
+                'subtitulo' => 'Ingresa al panel administrativo para cargar tu logotipo, ajustar el menú y publicar tus primeros contenidos.',
+                'botonPrincipalTexto' => 'Ir a Contacto',
+                'botonPrincipalUrl' => '/contacto',
+                'botonSecundarioTexto' => 'Panel Admin',
+                'botonSecundarioUrl' => '/ingresar',
             ],
             [
-                'codigo' => 'mapa_intro',
-                'pagina' => 'mapa',
-                'tipo' => BloqueContenido::TIPO_CTA_BANNER,
-                'estiloFondo' => 'bosque',
+                'codigo' => 'nosotros_intro',
+                'pagina' => 'nosotros',
+                'tipo' => BloqueContenido::TIPO_TEXTO_SIMPLE,
+                'estiloFondo' => 'blanco',
                 'orden' => 10,
-                'etiqueta' => 'Construyamos juntos el bosque',
-                'titulo' => '¿Quieres que tu finca o empresa haga parte de El Mapa del Legado?',
-                'subtitulo' => 'Cada nueva jornada de siembra queda georreferenciada con trazabilidad abierta, fotografías y seguimiento comunitario.',
-                'botonPrincipalTexto' => 'Adoptar Plántulas',
-                'botonPrincipalUrl' => '/tienda',
-                'botonSecundarioTexto' => 'Alianzas B2B',
-                'botonSecundarioUrl' => '/empresas',
-            ],
-            [
-                'codigo' => 'general_robleton_hero',
-                'pagina' => 'general_robleton',
-                'tipo' => BloqueContenido::TIPO_TEXTO_IMAGEN,
-                'estiloFondo' => 'patron_hojas',
-                'orden' => 10,
-                'etiqueta' => 'Fundador de El Legado del Roble',
-                'titulo' => 'Conoce al General Robleton',
-                'subtitulo' => 'El General Robleton es el fundador y guardián simbólico de nuestra misión: inspirar a familias, fincas y empresas a devolverle el roble andino a las montañas de Boyacá.',
-                'contenido' => '<p>Desde este espacio editable puedes compartir la historia del General Robleton, cómo nació la iniciativa, los valores que guían cada siembra y cómo la comunidad se suma a proteger los bosques nativos.</p>',
-                'imagenPorDefecto' => 'images/brand/logo-vertical-color.png',
-                'imagenNotaTitulo' => 'El General Robleton',
-                'imagenNotaTexto' => 'Puedes reemplazar esta imagen y editar la biografía completa desde Panel Admin → Bloques de Contenido.',
-                'botonPrincipalTexto' => 'Leer El Diario de Robleton',
+                'etiqueta' => 'Quiénes somos',
+                'titulo' => 'Sobre este proyecto',
+                'subtitulo' => 'Espacio editable desde el panel de administración para presentar tu historia, misión, equipo y propuesta de valor.',
+                'botonPrincipalTexto' => 'Ver Blog',
                 'botonPrincipalUrl' => '/blog',
             ],
             [
-                'codigo' => 'blog_intro',
-                'pagina' => 'blog',
-                'tipo' => BloqueContenido::TIPO_CTA_BANNER,
-                'estiloFondo' => 'arena',
-                'orden' => 20,
-                'etiqueta' => 'El fundador del Legado',
-                'titulo' => '¿Aún no conoces la historia del General Robleton?',
-                'subtitulo' => 'Descubre el origen del proyecto y cómo cada jornada comunitaria devuelve el roble andino a nuestras montañas.',
-                'botonPrincipalTexto' => 'Conocer al General Robleton',
-                'botonPrincipalUrl' => '/general-robleton',
-                'botonSecundarioTexto' => 'Explorar el Mapa',
-                'botonSecundarioUrl' => '/mapa',
-            ],
-            [
-                'codigo' => 'galeria_intro',
-                'pagina' => 'galeria',
-                'tipo' => BloqueContenido::TIPO_CTA_BANNER,
-                'estiloFondo' => 'bosque',
-                'orden' => 20,
-                'etiqueta' => 'Comunidad en territorio',
-                'titulo' => '¿Participaste en una siembra y tienes fotos para compartir?',
-                'subtitulo' => 'Cada fotografía documenta el crecimiento real del bosque nativo y se vincula a nuestras jornadas en El Mapa del Legado.',
-                'botonPrincipalTexto' => 'Ver El Mapa del Legado',
-                'botonPrincipalUrl' => '/mapa',
-                'botonSecundarioTexto' => 'Adoptar una Plántula',
-                'botonSecundarioUrl' => '/tienda',
-            ],
-            [
-                'codigo' => 'tienda_intro',
-                'pagina' => 'tienda',
+                'codigo' => 'contacto_intro',
+                'pagina' => 'contacto',
                 'tipo' => BloqueContenido::TIPO_TEXTO_SIMPLE,
                 'estiloFondo' => 'blanco',
                 'orden' => 10,
-                'etiqueta' => 'Fase 4 — Próximamente',
-                'titulo' => 'Adopta un Roble y Talleres',
-                'subtitulo' => 'Catálogo de plántulas, cupos para talleres con pago sencillo por Nequi, Bre-B y Daviplata, y vitrina de merchandising en Redbubble.',
-                'botonPrincipalTexto' => 'Volver al inicio',
-                'botonPrincipalUrl' => '/',
-            ],
-            [
-                'codigo' => 'comunidad_intro',
-                'pagina' => 'comunidad',
-                'tipo' => BloqueContenido::TIPO_TEXTO_SIMPLE,
-                'estiloFondo' => 'blanco',
-                'orden' => 10,
-                'etiqueta' => 'Fase 4 — Próximamente',
-                'titulo' => 'Guardianes del Bosque',
-                'subtitulo' => 'Únete a nuestra comunidad de apoyo mensual en Patreon y ayúdanos a sembrar y cuidar más robles andinos.',
-                'botonPrincipalTexto' => 'Volver al inicio',
-                'botonPrincipalUrl' => '/',
-            ],
-            [
-                'codigo' => 'empresas_intro',
-                'pagina' => 'empresas',
-                'tipo' => BloqueContenido::TIPO_TEXTO_SIMPLE,
-                'estiloFondo' => 'blanco',
-                'orden' => 10,
-                'etiqueta' => 'Fase 4 — Próximamente',
-                'titulo' => 'Empresas y Alianzas B2B',
-                'subtitulo' => 'Programas de compensación ecológica, jornadas corporativas de siembra y consultoría ambiental con trazabilidad real en el mapa.',
+                'etiqueta' => 'Hablemos',
+                'titulo' => 'Contacto',
+                'subtitulo' => 'Personaliza este bloque con tus canales de atención, correo electrónico, WhatsApp o ubicación desde Panel Admin → Bloques de Contenido.',
                 'botonPrincipalTexto' => 'Volver al inicio',
                 'botonPrincipalUrl' => '/',
             ],
         ];
 
-        $creados = 0;
-        foreach ($definiciones as $def) {
+        foreach ($bloques as $def) {
             if ($this->bloqueRepository->findOneBy(['codigo' => $def['codigo']]) !== null) {
                 continue;
             }
-
-            $bloque = (new BloqueContenido())
-                ->setCodigo($def['codigo'])
-                ->setPagina($def['pagina'])
-                ->setTipo($def['tipo'])
-                ->setEstiloFondo($def['estiloFondo'])
-                ->setOrden($def['orden'])
-                ->setEtiqueta($def['etiqueta'] ?? null)
-                ->setTitulo($def['titulo'])
-                ->setSubtitulo($def['subtitulo'] ?? null)
-                ->setContenido($def['contenido'] ?? null)
-                ->setImagenPorDefecto($def['imagenPorDefecto'] ?? null)
-                ->setImagenNotaTitulo($def['imagenNotaTitulo'] ?? null)
-                ->setImagenNotaTexto($def['imagenNotaTexto'] ?? null)
-                ->setBotonPrincipalTexto($def['botonPrincipalTexto'] ?? null)
-                ->setBotonPrincipalUrl($def['botonPrincipalUrl'] ?? null)
-                ->setBotonSecundarioTexto($def['botonSecundarioTexto'] ?? null)
-                ->setBotonSecundarioUrl($def['botonSecundarioUrl'] ?? null)
-                ->setItems($def['items'] ?? null)
-                ->setActivo(true);
-
-            $this->entityManager->persist($bloque);
-            ++$creados;
+            $this->entityManager->persist(
+                (new BloqueContenido())
+                    ->setCodigo($def['codigo'])
+                    ->setPagina($def['pagina'])
+                    ->setTipo($def['tipo'])
+                    ->setEstiloFondo($def['estiloFondo'])
+                    ->setOrden($def['orden'])
+                    ->setEtiqueta($def['etiqueta'] ?? null)
+                    ->setTitulo($def['titulo'])
+                    ->setSubtitulo($def['subtitulo'] ?? null)
+                    ->setImagenPorDefecto($def['imagenPorDefecto'] ?? null)
+                    ->setImagenNotaTitulo($def['imagenNotaTitulo'] ?? null)
+                    ->setImagenNotaTexto($def['imagenNotaTexto'] ?? null)
+                    ->setBotonPrincipalTexto($def['botonPrincipalTexto'] ?? null)
+                    ->setBotonPrincipalUrl($def['botonPrincipalUrl'] ?? null)
+                    ->setBotonSecundarioTexto($def['botonSecundarioTexto'] ?? null)
+                    ->setBotonSecundarioUrl($def['botonSecundarioUrl'] ?? null)
+                    ->setItems($def['items'] ?? null)
+                    ->setActivo(true)
+            );
         }
 
-        $io->text(sprintf('✓ %d bloques de contenido iniciales creados.', $creados));
+        // Blog inicial neutro
+        $catGeneral = $this->categoriaRepository->findOneBy(['slug' => 'general']);
+        if ($catGeneral === null) {
+            $catGeneral = (new CategoriaBlog())
+                ->setNombre('General')
+                ->setSlug('general')
+                ->setDescripcion('Novedades y artículos principales.')
+                ->setOrden(10)
+                ->setActiva(true);
+            $this->entityManager->persist($catGeneral);
+        }
+        if ($this->categoriaRepository->findOneBy(['slug' => 'guias']) === null) {
+            $this->entityManager->persist(
+                (new CategoriaBlog())
+                    ->setNombre('Guías')
+                    ->setSlug('guias')
+                    ->setDescripcion('Artículos instructivos y recursos prácticos.')
+                    ->setOrden(20)
+                    ->setActiva(true)
+            );
+        }
+
+        if ($this->articuloRepository->findOneBy(['slug' => 'articulo-de-bienvenida']) === null) {
+            $this->entityManager->persist(
+                (new ArticuloBlog())
+                    ->setTitulo('Artículo de bienvenida: cómo administrar tu nuevo sitio')
+                    ->setSlug('articulo-de-bienvenida')
+                    ->setCategoria($catGeneral)
+                    ->setAutorNombre('Equipo Editorial')
+                    ->setExtracto('Este es un artículo de ejemplo con SEO técnico, Open Graph y JSON-LD listos. Edítalo o elimínalo desde /admin.')
+                    ->setContenido('<p>Tu plataforma cuenta con <strong>Blog</strong>, <strong>Galería de fotos optimizada en WebP</strong>, <strong>Bloques de contenido trasladables entre páginas</strong>, <strong>Roles de usuario</strong> y <strong>SEO técnico</strong> (<code>sitemap.xml</code>, <code>robots.txt</code>, Canonical y Schema.org).</p><p>Inicia sesión en <code>/ingresar</code> para personalizar la identidad y publicar tu propio contenido.</p>')
+                    ->setImagenPorDefecto('images/brand/og-share.svg')
+                    ->setDestacado(true)
+                    ->setPublicado(true)
+            );
+        }
+
+        // Álbum inicial neutro listo para recibir fotos desde /admin
+        if ($this->albumRepository->findOneBy(['slug' => 'album-principal']) === null) {
+            $this->entityManager->persist(
+                (new AlbumGaleria())
+                    ->setTitulo('Álbum Principal')
+                    ->setSlug('album-principal')
+                    ->setDescripcion('Álbum base listo para cargar tus fotografías desde Panel Admin → Fotografías (se optimizan automáticamente a WebP).')
+                    ->setImagenPorDefecto('images/brand/og-share.svg')
+                    ->setOrden(10)
+                    ->setPublicado(true)
+            );
+        }
+
+        $this->entityManager->flush();
+        $io->success('Sitio base neutro (identidad, menús, bloques, blog y galería) inicializado correctamente.');
+
+        return Command::SUCCESS;
     }
 }

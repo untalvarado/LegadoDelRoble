@@ -3,8 +3,8 @@ security:
         Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface: 'auto'
 
     role_hierarchy:
-        ROLE_EDITOR: [ROLE_GESTOR_CAMPO]
-        ROLE_ADMIN: [ROLE_EDITOR, ROLE_GESTOR_TIENDA]
+        ROLE_EDITOR: [ROLE_COLABORADOR]
+        ROLE_ADMIN: [ROLE_EDITOR]
 
     providers:
         app_user_provider:
@@ -31,7 +31,7 @@ security:
     access_control:
         - { path: ^/ingresar, roles: PUBLIC_ACCESS }
         - { path: ^/admin/mantenimiento, roles: ROLE_ADMIN }
-        - { path: ^/admin, roles: [ROLE_ADMIN, ROLE_EDITOR, ROLE_GESTOR_CAMPO, ROLE_GESTOR_TIENDA] }
+        - { path: ^/admin, roles: [ROLE_ADMIN, ROLE_EDITOR, ROLE_COLABORADOR] }
 
 when@test:
     security:

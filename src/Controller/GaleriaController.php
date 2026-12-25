@@ -24,7 +24,7 @@ class GaleriaController extends AbstractController
     {
         $album = $albumRepository->findOneBy(['slug' => $slug]);
 
-        if ($album === null || (!$album->isPublicado() && !$this->isGranted('ROLE_GESTOR_CAMPO'))) {
+        if ($album === null || (!$album->isPublicado() && !$this->isGranted('ROLE_COLABORADOR'))) {
             throw $this->createNotFoundException('Álbum no encontrado.');
         }
 

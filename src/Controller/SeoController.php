@@ -4,9 +4,7 @@ namespace App\Controller;
 
 use App\Repository\AlbumGaleriaRepository;
 use App\Repository\ArticuloBlogRepository;
-use App\Repository\SiembraRepository;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
-use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
@@ -17,19 +15,15 @@ class SeoController extends AbstractController
     public function sitemap(
         ArticuloBlogRepository $articuloRepository,
         AlbumGaleriaRepository $albumRepository,
-        SiembraRepository $siembraRepository,
     ): Response {
         $urls = [];
 
         $rutasBase = [
             ['route' => 'app_home', 'changefreq' => 'weekly', 'priority' => '1.0'],
-            ['route' => 'app_mapa', 'changefreq' => 'weekly', 'priority' => '0.9'],
+            ['route' => 'app_nosotros', 'changefreq' => 'monthly', 'priority' => '0.8'],
             ['route' => 'app_blog', 'changefreq' => 'weekly', 'priority' => '0.9'],
             ['route' => 'app_galeria', 'changefreq' => 'weekly', 'priority' => '0.8'],
-            ['route' => 'app_general_robleton', 'changefreq' => 'monthly', 'priority' => '0.7'],
-            ['route' => 'app_tienda', 'changefreq' => 'weekly', 'priority' => '0.8'],
-            ['route' => 'app_comunidad', 'changefreq' => 'monthly', 'priority' => '0.7'],
-            ['route' => 'app_empresas', 'changefreq' => 'monthly', 'priority' => '0.7'],
+            ['route' => 'app_contacto', 'changefreq' => 'monthly', 'priority' => '0.7'],
         ];
 
         foreach ($rutasBase as $r) {
@@ -59,15 +53,6 @@ class SeoController extends AbstractController
             ];
         }
 
-        foreach ($siembraRepository->findPublicadas() as $siembra) {
-            $urls[] = [
-                'loc' => $this->generateUrl('app_mapa_detalle', ['id' => $siembra->getId()], UrlGeneratorInterface::ABSOLUTE_URL),
-                'lastmod' => $siembra->getActualizadoEn()->format('Y-m-d'),
-                'changefreq' => 'monthly',
-                'priority' => '0.8',
-            ];
-        }
-
         $response = $this->render('seo/sitemap.xml.twig', ['urls' => $urls]);
         $response->headers->set('Content-Type', 'application/xml; charset=UTF-8');
 
@@ -75,7 +60,7 @@ class SeoController extends AbstractController
     }
 
     #[Route('/robots.txt', name: 'app_robots', defaults: ['_format' => 'txt'], methods: ['GET'])]
-    public function robots(Request $request): Response
+    public function robots(): Response
     {
         $sitemapUrl = $this->generateUrl('app_sitemap', [], UrlGeneratorInterface::ABSOLUTE_URL);
 

@@ -53,17 +53,15 @@ class UserCrudController extends AbstractCrudController
         yield ChoiceField::new('roles', 'Roles')
             ->setChoices([
                 'Administrador General (acceso total + caché + usuarios)' => 'ROLE_ADMIN',
-                'Editor de Contenidos (bloques, mapa, blog, galería)' => 'ROLE_EDITOR',
-                'Gestor de Campo (solo siembras y puntos del mapa)' => 'ROLE_GESTOR_CAMPO',
-                'Gestor de Tienda (pedidos, talleres y pagos)' => 'ROLE_GESTOR_TIENDA',
+                'Editor de Contenidos (blog, galería y bloques)' => 'ROLE_EDITOR',
+                'Colaborador de Galería (subir álbumes y fotos)' => 'ROLE_COLABORADOR',
                 'Usuario base (sin panel admin)' => 'ROLE_USER',
             ])
             ->allowMultipleChoices()
             ->renderAsBadges([
                 'ROLE_ADMIN' => 'danger',
                 'ROLE_EDITOR' => 'success',
-                'ROLE_GESTOR_CAMPO' => 'primary',
-                'ROLE_GESTOR_TIENDA' => 'warning',
+                'ROLE_COLABORADOR' => 'primary',
                 'ROLE_USER' => 'secondary',
             ]);
         yield BooleanField::new('activo', 'Activo');

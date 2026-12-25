@@ -1,21 +1,21 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}El Diario de Robleton{% endblock %}
+{% block title %}Blog{% endblock %}
 
-{% block meta_description %}Crónicas de siembra, educación ambiental y noticias de El Legado del Roble narradas desde El Diario de Robleton.{% endblock %}
+{% block meta_description %}Artículos, novedades y guías publicadas en nuestro blog.{% endblock %}
 
 {% block body %}
-    <section class="border-b border-roble-corteza/10 bg-patron-hojas">
+    <section class="border-b border-brand-ink/10 bg-patron-sutil">
         <div class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
             <div class="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
                 <div class="max-w-2xl">
-                    <span class="inline-flex items-center gap-2 rounded-full bg-roble-bosque/10 px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-roble-bosque">
-                        <span class="h-2 w-2 rounded-full bg-roble-brote"></span>
-                        Bitácora oficial · El Legado del Roble
+                    <span class="inline-flex items-center gap-2 rounded-full bg-brand-accent-light px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-brand-primary">
+                        <span class="h-2 w-2 rounded-full bg-brand-accent"></span>
+                        Publicaciones y novedades
                     </span>
-                    <h1 class="mt-4 text-3xl font-bold text-roble-corteza sm:text-5xl">El Diario de Robleton</h1>
-                    <p class="mt-3 text-base text-roble-corteza/80">
-                        Historias de campo, cuidados del roble andino, educación ecológica y avances de nuestra comunidad en Boyacá.
+                    <h1 class="mt-4 text-3xl font-extrabold text-brand-ink sm:text-5xl">Blog</h1>
+                    <p class="mt-3 text-base text-brand-muted">
+                        Explora nuestras publicaciones más recientes por categoría o tema.
                     </p>
                 </div>
 
@@ -28,10 +28,10 @@
                         name="q"
                         value="{{ busqueda }}"
                         placeholder="Buscar artículos..."
-                        aria-label="Buscar artículos en El Diario de Robleton"
-                        class="flex-1 rounded-full border border-roble-corteza/20 bg-white px-4 py-2.5 text-sm text-roble-corteza focus:border-roble-bosque focus:outline-none"
+                        aria-label="Buscar artículos"
+                        class="flex-1 rounded-full border border-brand-ink/15 bg-white px-4 py-2.5 text-sm text-brand-ink focus:border-brand-accent focus:outline-none"
                     >
-                    <button type="submit" class="rounded-full bg-roble-bosque px-5 py-2.5 text-sm font-bold text-white hover:bg-roble-bosque-oscuro transition-colors">
+                    <button type="submit" class="rounded-full bg-brand-accent px-5 py-2.5 text-sm font-bold text-white hover:bg-brand-primary transition-colors">
                         Buscar
                     </button>
                 </form>
@@ -39,17 +39,11 @@
 
             {% if categorias|length > 0 %}
                 <div class="mt-7 flex flex-wrap items-center gap-2">
-                    <a
-                        href="{{ path('app_blog') }}"
-                        class="rounded-full px-4 py-1.5 text-xs font-bold transition-colors {{ categoria_activa is null ? 'bg-roble-bosque text-white' : 'bg-white text-roble-corteza/80 border border-roble-corteza/15 hover:border-roble-bosque' }}"
-                    >
+                    <a href="{{ path('app_blog') }}" class="rounded-full px-4 py-1.5 text-xs font-bold transition-colors {{ categoria_activa is null ? 'bg-brand-primary text-white' : 'bg-white text-brand-ink/80 border border-brand-ink/15 hover:border-brand-accent' }}">
                         Todas
                     </a>
                     {% for cat in categorias %}
-                        <a
-                            href="{{ path('app_blog', { categoria: cat.slug }) }}"
-                            class="rounded-full px-4 py-1.5 text-xs font-bold transition-colors {{ categoria_activa and categoria_activa.id == cat.id ? 'bg-roble-bosque text-white' : 'bg-white text-roble-corteza/80 border border-roble-corteza/15 hover:border-roble-bosque' }}"
-                        >
+                        <a href="{{ path('app_blog', { categoria: cat.slug }) }}" class="rounded-full px-4 py-1.5 text-xs font-bold transition-colors {{ categoria_activa and categoria_activa.id == cat.id ? 'bg-brand-primary text-white' : 'bg-white text-brand-ink/80 border border-brand-ink/15 hover:border-brand-accent' }}">
                             {{ cat.nombre }}
                         </a>
                     {% endfor %}
@@ -60,25 +54,18 @@
 
     <section class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
         {% if articulos|length == 0 %}
-            <div class="rounded-3xl border border-roble-corteza/10 bg-white p-10 text-center shadow-xs">
-                <h2 class="text-2xl font-bold text-roble-corteza">Aún no hay artículos con este filtro</h2>
-                <p class="mt-2 text-sm text-roble-corteza/75">Prueba viendo todas las categorías o vuelve pronto para nuevas crónicas.</p>
-                <a href="{{ path('app_blog') }}" class="mt-5 inline-flex rounded-full bg-roble-bosque px-5 py-2.5 text-sm font-bold text-white">
-                    Ver todos los artículos
-                </a>
+            <div class="rounded-3xl border border-brand-ink/10 bg-white p-10 text-center shadow-xs">
+                <h2 class="text-2xl font-bold text-brand-ink">No se encontraron artículos</h2>
+                <p class="mt-2 text-sm text-brand-muted">Prueba viendo todas las categorías o publica un artículo desde /admin.</p>
+                <a href="{{ path('app_blog') }}" class="mt-5 inline-flex rounded-full bg-brand-accent px-5 py-2.5 text-sm font-bold text-white">Ver todos</a>
             </div>
         {% else %}
             <div class="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
                 {% for art in articulos %}
-                    <article class="flex flex-col overflow-hidden rounded-3xl border border-roble-corteza/10 bg-white shadow-xs hover:shadow-md transition-shadow {{ loop.first and art.destacado and articulos|length > 1 ? 'md:col-span-2 lg:col-span-3 lg:grid lg:grid-cols-12' : '' }}">
+                    <article class="flex flex-col overflow-hidden rounded-3xl border border-brand-ink/10 bg-white shadow-xs hover:shadow-md transition-shadow {{ loop.first and art.destacado and articulos|length > 1 ? 'md:col-span-2 lg:col-span-3 lg:grid lg:grid-cols-12' : '' }}">
                         {% if art.imagenPublicPath %}
-                            <a href="{{ path('app_blog_detalle', { slug: art.slug }) }}" class="block overflow-hidden bg-roble-arena/40 {{ loop.first and art.destacado and articulos|length > 1 ? 'lg:col-span-6 h-64 lg:h-full' : 'h-56' }}">
-                                <img
-                                    src="{{ asset(art.imagenPublicPath) }}"
-                                    alt="{{ art.titulo }}"
-                                    loading="{{ loop.first ? 'eager' : 'lazy' }}"
-                                    class="h-full w-full object-cover transition-transform duration-300 hover:scale-105"
-                                >
+                            <a href="{{ path('app_blog_detalle', { slug: art.slug }) }}" class="block overflow-hidden bg-brand-surface {{ loop.first and art.destacado and articulos|length > 1 ? 'lg:col-span-6 h-64 lg:h-full' : 'h-56' }}">
+                                <img src="{{ asset(art.imagenPublicPath) }}" alt="{{ art.titulo }}" loading="{{ loop.first ? 'eager' : 'lazy' }}" class="h-full w-full object-cover transition-transform duration-300 hover:scale-105">
                             </a>
                         {% endif %}
 
@@ -86,27 +73,21 @@
                             <div>
                                 <div class="flex flex-wrap items-center gap-2 text-xs">
                                     {% if art.categoria %}
-                                        <span class="rounded-full bg-roble-brote/25 px-3 py-1 font-bold text-roble-bosque">{{ art.categoria.nombre }}</span>
+                                        <span class="rounded-full bg-brand-accent-light px-3 py-1 font-bold text-brand-primary">{{ art.categoria.nombre }}</span>
                                     {% endif %}
-                                    <span class="text-roble-corteza/60">{{ art.publicadoEn|date('d/m/Y') }} · {{ art.tiempoLecturaMinutos }} min</span>
+                                    <span class="text-brand-muted">{{ art.publicadoEn|date('d/m/Y') }} · {{ art.tiempoLecturaMinutos }} min</span>
                                 </div>
 
-                                <h2 class="mt-3 text-xl font-bold leading-snug text-roble-corteza sm:text-2xl">
-                                    <a href="{{ path('app_blog_detalle', { slug: art.slug }) }}" class="hover:text-roble-bosque transition-colors">
-                                        {{ art.titulo }}
-                                    </a>
+                                <h2 class="mt-3 text-xl font-bold leading-snug text-brand-ink sm:text-2xl">
+                                    <a href="{{ path('app_blog_detalle', { slug: art.slug }) }}" class="hover:text-brand-accent transition-colors">{{ art.titulo }}</a>
                                 </h2>
 
-                                <p class="mt-3 text-sm leading-relaxed text-roble-corteza/75">
-                                    {{ art.extracto }}
-                                </p>
+                                <p class="mt-3 text-sm leading-relaxed text-brand-muted">{{ art.extracto }}</p>
                             </div>
 
-                            <div class="mt-6 flex items-center justify-between border-t border-roble-corteza/10 pt-4 text-xs">
-                                <span class="font-semibold text-roble-corteza/70">Por {{ art.autorNombre }}</span>
-                                <a href="{{ path('app_blog_detalle', { slug: art.slug }) }}" class="font-bold text-roble-bosque hover:underline">
-                                    Leer artículo &rarr;
-                                </a>
+                            <div class="mt-6 flex items-center justify-between border-t border-brand-ink/10 pt-4 text-xs">
+                                <span class="font-semibold text-brand-muted">Por {{ art.autorNombre }}</span>
+                                <a href="{{ path('app_blog_detalle', { slug: art.slug }) }}" class="font-bold text-brand-accent hover:underline">Leer artículo &rarr;</a>
                             </div>
                         </div>
                     </article>

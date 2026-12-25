@@ -33,7 +33,7 @@ class CategoriaBlogCrudController extends AbstractCrudController
     {
         return $crud
             ->setEntityLabelInSingular('Categoría del Blog')
-            ->setEntityLabelInPlural('Categorías — Diario de Robleton')
+            ->setEntityLabelInPlural('Categorías del Blog')
             ->setDefaultSort(['orden' => 'ASC', 'nombre' => 'ASC']);
     }
 

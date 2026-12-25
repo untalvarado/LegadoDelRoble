@@ -24,8 +24,6 @@ class AlbumGaleriaRepository extends ServiceEntityRepository
         return $this->createQueryBuilder('a')
             ->leftJoin('a.fotos', 'f')
             ->addSelect('f')
-            ->leftJoin('a.siembra', 's')
-            ->addSelect('s')
             ->andWhere('a.publicado = :pub')
             ->setParameter('pub', true)
             ->orderBy('a.orden', 'ASC')

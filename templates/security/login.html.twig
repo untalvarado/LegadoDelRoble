@@ -2,19 +2,16 @@
 
 {% block title %}Ingresar al Panel{% endblock %}
 
+{% block meta_robots %}noindex, nofollow{% endblock %}
+
 {% block body %}
+    {% set sitio = sitio_config() %}
     <section class="mx-auto flex max-w-md flex-col justify-center px-4 py-14 sm:px-6 lg:py-20">
-        <div class="rounded-3xl border border-roble-corteza/10 bg-white p-8 shadow-md">
+        <div class="rounded-3xl border border-brand-ink/10 bg-white p-8 shadow-md">
             <div class="text-center">
-                <img
-                    src="{{ asset('images/brand/logo-vertical-color.png') }}"
-                    alt="El Legado del Roble"
-                    class="mx-auto h-28 w-auto"
-                >
-                <h1 class="mt-4 text-2xl font-bold text-roble-corteza">Acceso Administración</h1>
-                <p class="mt-1 text-sm text-roble-corteza/70">
-                    Gestiona el Mapa del Legado, el Blog, la Galería y los pedidos.
-                </p>
+                <img src="{{ asset(sitio.logoHeaderPublicPath) }}" alt="{{ sitio.nombreSitio }}" class="mx-auto h-12 w-auto">
+                <h1 class="mt-5 text-2xl font-bold text-brand-ink">Acceso Administración</h1>
+                <p class="mt-1 text-sm text-brand-muted">Gestiona contenidos, blog, galería y configuración del sitio.</p>
             </div>
 
             {% if error %}
@@ -25,38 +22,15 @@
 
             <form method="post" action="{{ path('app_login') }}" class="mt-6 space-y-5">
                 <div>
-                    <label for="username" class="block text-sm font-semibold text-roble-corteza">Correo electrónico</label>
-                    <input
-                        type="email"
-                        id="username"
-                        name="_username"
-                        value="{{ last_username }}"
-                        required
-                        autofocus
-                        autocomplete="email"
-                        placeholder="admin@ellegadodelroble.com"
-                        class="mt-1.5 block w-full rounded-xl border border-roble-corteza/20 bg-roble-crema/40 px-4 py-2.5 text-sm text-roble-corteza focus:border-roble-bosque focus:bg-white focus:outline-none focus:ring-2 focus:ring-roble-bosque/20"
-                    >
+                    <label for="username" class="block text-sm font-semibold text-brand-ink">Correo electrónico</label>
+                    <input type="email" id="username" name="_username" value="{{ last_username }}" required autofocus autocomplete="email" placeholder="admin@tudominio.com" class="mt-1.5 block w-full rounded-xl border border-brand-ink/15 bg-brand-canvas px-4 py-2.5 text-sm text-brand-ink focus:border-brand-accent focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-accent/20">
                 </div>
-
                 <div>
-                    <label for="password" class="block text-sm font-semibold text-roble-corteza">Contraseña</label>
-                    <input
-                        type="password"
-                        id="password"
-                        name="_password"
-                        required
-                        autocomplete="current-password"
-                        class="mt-1.5 block w-full rounded-xl border border-roble-corteza/20 bg-roble-crema/40 px-4 py-2.5 text-sm text-roble-corteza focus:border-roble-bosque focus:bg-white focus:outline-none focus:ring-2 focus:ring-roble-bosque/20"
-                    >
+                    <label for="password" class="block text-sm font-semibold text-brand-ink">Contraseña</label>
+                    <input type="password" id="password" name="_password" required autocomplete="current-password" class="mt-1.5 block w-full rounded-xl border border-brand-ink/15 bg-brand-canvas px-4 py-2.5 text-sm text-brand-ink focus:border-brand-accent focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-accent/20">
                 </div>
-
                 <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
-
-                <button
-                    type="submit"
-                    class="w-full rounded-full bg-roble-bosque px-5 py-3 text-sm font-bold text-white shadow-sm hover:bg-roble-bosque-oscuro transition-colors"
-                >
+                <button type="submit" class="w-full rounded-full bg-brand-accent px-5 py-3 text-sm font-bold text-white shadow-sm hover:bg-brand-primary transition-colors">
                     Iniciar sesión
                 </button>
             </form>

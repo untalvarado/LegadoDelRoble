@@ -45,10 +45,6 @@ class AlbumGaleria
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $imagenPorDefecto = null;
 
-    #[ORM\ManyToOne]
-    #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
-    private ?Siembra $siembra = null;
-
     #[ORM\Column]
     private int $orden = 10;
 
@@ -167,18 +163,6 @@ class AlbumGaleria
         }
 
         return null;
-    }
-
-    public function getSiembra(): ?Siembra
-    {
-        return $this->siembra;
-    }
-
-    public function setSiembra(?Siembra $siembra): static
-    {
-        $this->siembra = $siembra;
-
-        return $this;
     }
 
     public function getOrden(): int

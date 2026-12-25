@@ -6,7 +6,7 @@
 
 {% block og_title %}{{ album.seoTitle }}{% endblock %}
 
-{% block og_image %}{{ album.portadaPublicPath|default('images/brand/og-share.jpg') }}{% endblock %}
+{% block og_image %}{{ album.portadaPublicPath|default('images/brand/og-share.svg') }}{% endblock %}
 
 {% block structured_data %}
     <script type="application/ld+json">
@@ -21,29 +21,21 @@
 {% endblock %}
 
 {% block body %}
-    <section class="border-b border-roble-corteza/10 bg-patron-hojas">
+    <section class="border-b border-brand-ink/10 bg-patron-sutil">
         <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-            <a href="{{ path('app_galeria') }}" class="inline-flex items-center gap-1.5 text-sm font-semibold text-roble-bosque hover:underline">
+            <a href="{{ path('app_galeria') }}" class="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-accent hover:underline">
                 &larr; Volver a la Galería
             </a>
 
-            <div class="mt-4 flex flex-col justify-between gap-4 md:flex-row md:items-end">
-                <div class="max-w-3xl">
-                    {% if album.fechaEvento %}
-                        <span class="inline-flex rounded-full bg-roble-bosque/10 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-roble-bosque">
-                            {{ album.fechaEvento|date('d/m/Y') }} · {{ fotos|length }} fotografías
-                        </span>
-                    {% endif %}
-                    <h1 class="mt-3 text-3xl font-bold text-roble-corteza sm:text-5xl">{{ album.titulo }}</h1>
-                    {% if album.descripcion %}
-                        <p class="mt-3 text-base leading-relaxed text-roble-corteza/80">{{ album.descripcion }}</p>
-                    {% endif %}
-                </div>
-
-                {% if album.siembra %}
-                    <a href="{{ path('app_mapa_detalle', { id: album.siembra.id }) }}" class="shrink-0 rounded-full bg-roble-bosque px-5 py-3 text-sm font-bold text-white shadow-xs hover:bg-roble-bosque-oscuro transition-colors">
-                        Ver jornada en el Mapa &rarr;
-                    </a>
+            <div class="mt-4 max-w-3xl">
+                {% if album.fechaEvento %}
+                    <span class="inline-flex rounded-full bg-brand-accent-light px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-brand-primary">
+                        {{ album.fechaEvento|date('d/m/Y') }} · {{ fotos|length }} fotografías
+                    </span>
+                {% endif %}
+                <h1 class="mt-3 text-3xl font-extrabold text-brand-ink sm:text-5xl">{{ album.titulo }}</h1>
+                {% if album.descripcion %}
+                    <p class="mt-3 text-base leading-relaxed text-brand-muted">{{ album.descripcion }}</p>
                 {% endif %}
             </div>
         </div>
@@ -51,8 +43,8 @@
 
     <section class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
         {% if fotos|length == 0 %}
-            <div class="rounded-3xl border border-roble-corteza/10 bg-white p-10 text-center text-sm text-roble-corteza/70">
-                Este álbum aún no tiene fotografías publicadas.
+            <div class="rounded-3xl border border-brand-ink/10 bg-white p-10 text-center text-sm text-brand-muted">
+                Este álbum aún no tiene fotografías. Súbelas desde Panel Admin → Fotografías.
             </div>
         {% else %}
             <div class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
@@ -63,14 +55,9 @@
                         data-lightbox-src="{{ asset(foto.archivoPublicPath) }}"
                         data-lightbox-title="{{ foto.titulo|default(album.titulo) }}"
                         data-lightbox-caption="{{ foto.pieDeFoto|default('') }}"
-                        class="group relative overflow-hidden rounded-2xl border border-roble-corteza/10 bg-white aspect-square text-left shadow-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-roble-bosque"
+                        class="group relative overflow-hidden rounded-2xl border border-brand-ink/10 bg-white aspect-square text-left shadow-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-accent"
                     >
-                        <img
-                            src="{{ asset(foto.archivoPublicPath) }}"
-                            alt="{{ foto.titulo|default(album.titulo) }}"
-                            loading="lazy"
-                            class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-                        >
+                        <img src="{{ asset(foto.archivoPublicPath) }}" alt="{{ foto.titulo|default(album.titulo) }}" loading="lazy" class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105">
                         <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 via-black/25 to-transparent p-3 opacity-0 transition-opacity group-hover:opacity-100">
                             <p class="truncate text-xs font-semibold text-white">{{ foto.titulo|default('Ampliar foto') }}</p>
                         </div>
@@ -80,29 +67,20 @@
         {% endif %}
     </section>
 
-    {# Visor Lightbox accesible con <dialog> nativo #}
-    <dialog id="visor-lightbox" class="m-auto max-h-[92vh] w-[95vw] max-w-5xl rounded-3xl border-0 bg-roble-corteza/95 p-0 text-white shadow-2xl backdrop:bg-black/80 backdrop:backdrop-blur-xs">
+    <dialog id="visor-lightbox" class="m-auto max-h-[92vh] w-[95vw] max-w-5xl rounded-3xl border-0 bg-brand-primary-dark/95 p-0 text-white shadow-2xl backdrop:bg-black/80 backdrop:backdrop-blur-xs">
         <div class="flex flex-col">
             <div class="flex items-center justify-between border-b border-white/10 px-5 py-3.5">
                 <div class="min-w-0">
                     <p id="lb-title" class="truncate text-sm font-bold text-white"></p>
                     <p id="lb-counter" class="text-xs text-white/65"></p>
                 </div>
-                <button type="button" id="lb-close" aria-label="Cerrar visor" class="rounded-full bg-white/10 px-3.5 py-1.5 text-sm font-bold text-white hover:bg-white/20">
-                    Cerrar &times;
-                </button>
+                <button type="button" id="lb-close" aria-label="Cerrar visor" class="rounded-full bg-white/10 px-3.5 py-1.5 text-sm font-bold text-white hover:bg-white/20">Cerrar &times;</button>
             </div>
-
             <div class="relative flex items-center justify-center bg-black/40 p-3 sm:p-5">
-                <button type="button" id="lb-prev" aria-label="Foto anterior" class="absolute left-3 z-10 rounded-full bg-black/60 px-3.5 py-2 text-lg font-bold text-white hover:bg-roble-bosque">
-                    &larr;
-                </button>
+                <button type="button" id="lb-prev" aria-label="Foto anterior" class="absolute left-3 z-10 rounded-full bg-black/60 px-3.5 py-2 text-lg font-bold text-white hover:bg-brand-accent">&larr;</button>
                 <img id="lb-img" src="" alt="" class="max-h-[70vh] w-auto max-w-full rounded-xl object-contain">
-                <button type="button" id="lb-next" aria-label="Foto siguiente" class="absolute right-3 z-10 rounded-full bg-black/60 px-3.5 py-2 text-lg font-bold text-white hover:bg-roble-bosque">
-                    &rarr;
-                </button>
+                <button type="button" id="lb-next" aria-label="Foto siguiente" class="absolute right-3 z-10 rounded-full bg-black/60 px-3.5 py-2 text-lg font-bold text-white hover:bg-brand-accent">&rarr;</button>
             </div>
-
             <div class="px-5 py-3.5 text-center">
                 <p id="lb-caption" class="text-xs text-white/80 sm:text-sm"></p>
             </div>
@@ -122,10 +100,6 @@
             const titleEl = document.getElementById('lb-title');
             const captionEl = document.getElementById('lb-caption');
             const counterEl = document.getElementById('lb-counter');
-            const btnClose = document.getElementById('lb-close');
-            const btnPrev = document.getElementById('lb-prev');
-            const btnNext = document.getElementById('lb-next');
-
             let currentIndex = 0;
 
             const showSlide = (idx) => {
@@ -138,21 +112,11 @@
                 counterEl.textContent = `Foto ${currentIndex + 1} de ${triggers.length}`;
             };
 
-            triggers.forEach((btn, idx) => {
-                btn.addEventListener('click', () => {
-                    showSlide(idx);
-                    dialog.showModal();
-                });
-            });
-
-            btnClose.addEventListener('click', () => dialog.close());
-            btnPrev.addEventListener('click', () => showSlide(currentIndex - 1));
-            btnNext.addEventListener('click', () => showSlide(currentIndex + 1));
-
-            dialog.addEventListener('click', (e) => {
-                if (e.target === dialog) dialog.close();
-            });
-
+            triggers.forEach((btn, idx) => btn.addEventListener('click', () => { showSlide(idx); dialog.showModal(); }));
+            document.getElementById('lb-close').addEventListener('click', () => dialog.close());
+            document.getElementById('lb-prev').addEventListener('click', () => showSlide(currentIndex - 1));
+            document.getElementById('lb-next').addEventListener('click', () => showSlide(currentIndex + 1));
+            dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
             document.addEventListener('keydown', (e) => {
                 if (!dialog.open) return;
                 if (e.key === 'ArrowLeft') showSlide(currentIndex - 1);

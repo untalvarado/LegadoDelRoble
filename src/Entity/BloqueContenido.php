@@ -13,13 +13,10 @@ class BloqueContenido
 {
     public const PAGINAS = [
         'Inicio (/)' => 'inicio',
-        'El Mapa del Legado (/mapa)' => 'mapa',
-        'El General Robleton (/general-robleton)' => 'general_robleton',
-        'El Diario de Robleton (/blog)' => 'blog',
-        'Galería de Fotos (/galeria)' => 'galeria',
-        'Adopta / Talleres (/tienda)' => 'tienda',
-        'Guardianes del Bosque (/comunidad)' => 'comunidad',
-        'Empresas B2B (/empresas)' => 'empresas',
+        'Nosotros (/nosotros)' => 'nosotros',
+        'Blog (/blog)' => 'blog',
+        'Galería (/galeria)' => 'galeria',
+        'Contacto (/contacto)' => 'contacto',
     ];
 
     public const TIPO_HERO = 'hero';
@@ -37,11 +34,11 @@ class BloqueContenido
     ];
 
     public const FONDOS = [
-        'Crema natural' => 'crema',
+        'Claro (base)' => 'claro',
         'Blanco' => 'blanco',
-        'Arena suave' => 'arena',
-        'Verde bosque oscuro' => 'bosque',
-        'Patrón sutil de hojas' => 'patron_hojas',
+        'Superficie suave' => 'suave',
+        'Oscuro (primario)' => 'oscuro',
+        'Patrón sutil' => 'patron_sutil',
     ];
 
     #[ORM\Id]
@@ -59,7 +56,7 @@ class BloqueContenido
     private string $tipo = self::TIPO_TEXTO_SIMPLE;
 
     #[ORM\Column(length: 30)]
-    private string $estiloFondo = 'crema';
+    private string $estiloFondo = 'claro';
 
     #[ORM\Column]
     private int $orden = 10;

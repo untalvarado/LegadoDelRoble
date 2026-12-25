@@ -43,12 +43,8 @@ class ArticuloBlog
     #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
     private ?CategoriaBlog $categoria = null;
 
-    #[ORM\ManyToOne]
-    #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
-    private ?Siembra $siembraRelacionada = null;
-
     #[ORM\Column(length: 120)]
-    private string $autorNombre = 'General Robleton';
+    private string $autorNombre = 'Equipo Editorial';
 
     #[ORM\Column(length: 160, nullable: true)]
     private ?string $metaTitulo = null;
@@ -177,18 +173,6 @@ class ArticuloBlog
         return $this;
     }
 
-    public function getSiembraRelacionada(): ?Siembra
-    {
-        return $this->siembraRelacionada;
-    }
-
-    public function setSiembraRelacionada(?Siembra $siembraRelacionada): static
-    {
-        $this->siembraRelacionada = $siembraRelacionada;
-
-        return $this;
-    }
-
     public function getAutorNombre(): string
     {
         return $this->autorNombre;
@@ -196,7 +180,7 @@ class ArticuloBlog
 
     public function setAutorNombre(string $autorNombre): static
     {
-        $this->autorNombre = trim($autorNombre) ?: 'General Robleton';
+        $this->autorNombre = trim($autorNombre) ?: 'Equipo Editorial';
 
         return $this;
     }

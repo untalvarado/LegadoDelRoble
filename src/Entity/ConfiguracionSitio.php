@@ -16,25 +16,25 @@ class ConfiguracionSitio
     private ?int $id = null;
 
     #[ORM\Column(length: 120)]
-    private string $nombreSitio = 'El Legado del Roble';
+    private string $nombreSitio = 'Mi Sitio CMS';
 
     #[ORM\Column(length: 160)]
-    private string $lema = 'Reforestación y Comunidad';
+    private string $lema = 'Plataforma Web Administrable';
 
     #[ORM\Column(type: Types::TEXT)]
-    private string $descripcionSeo = 'Proyecto de reforestación de roble andino en Boyacá, Colombia. Explora El Mapa del Legado, El Diario de Robleton y adopta tu plántula.';
+    private string $descripcionSeo = 'Sitio web administrable en Symfony 7 con blog, galería optimizada en WebP, bloques de contenido y SEO técnico.';
 
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $logoHeader = null;
 
     #[ORM\Column]
-    private int $alturaLogoHeader = 56;
+    private int $alturaLogoHeader = 44;
 
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $logoFooter = null;
 
     #[ORM\Column]
-    private int $alturaLogoFooter = 56;
+    private int $alturaLogoFooter = 44;
 
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $favicon = null;
@@ -43,34 +43,34 @@ class ConfiguracionSitio
     private ?string $faviconAdmin = null;
 
     #[ORM\Column(type: Types::TEXT)]
-    private string $descripcionFooter = 'Iniciativa comunitaria de reforestación con roble andino en Boyacá, Colombia. Construimos bosque nativo con trazabilidad real, educación ambiental y alianzas sostenibles.';
+    private string $descripcionFooter = 'Descripción institucional editable desde Panel Admin → Identidad y Redes.';
 
     #[ORM\Column(length: 80)]
     private string $tituloColumnaFooter1 = 'Explorar';
 
     #[ORM\Column(length: 80)]
-    private string $tituloColumnaFooter2 = 'Comunidad';
+    private string $tituloColumnaFooter2 = 'Información';
 
     #[ORM\Column(length: 180)]
-    private string $textoCopyright = 'El Legado del Roble. Todos los derechos reservados.';
+    private string $textoCopyright = 'Mi Sitio CMS. Todos los derechos reservados.';
 
     #[ORM\Column(length: 180)]
-    private string $textoPieDerecho = 'Sembrando roble andino con propósito en Boyacá, Colombia.';
+    private string $textoPieDerecho = 'Construido con Symfony 7 + Tailwind CSS.';
 
     #[ORM\Column]
     private bool $mostrarBotonHeader = true;
 
     #[ORM\Column(length: 60)]
-    private string $textoBotonHeader = 'Sembrar un Roble';
+    private string $textoBotonHeader = 'Contacto';
 
     #[ORM\Column(length: 255)]
-    private string $urlBotonHeader = '/tienda';
+    private string $urlBotonHeader = '/contacto';
 
     #[ORM\Column(length: 255, nullable: true)]
-    private ?string $urlFacebook = 'https://www.facebook.com/profile.php?id=100084062697254';
+    private ?string $urlFacebook = null;
 
     #[ORM\Column(length: 255, nullable: true)]
-    private ?string $urlInstagram = 'https://www.instagram.com/ellegadodelroble/';
+    private ?string $urlInstagram = null;
 
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $urlYoutube = null;
@@ -86,305 +86,54 @@ class ConfiguracionSitio
         $this->actualizadoEn = new \DateTimeImmutable();
     }
 
-    public function getId(): ?int
-    {
-        return $this->id;
-    }
-
-    public function getNombreSitio(): string
-    {
-        return $this->nombreSitio;
-    }
-
-    public function setNombreSitio(string $nombreSitio): static
-    {
-        $this->nombreSitio = $nombreSitio;
-
-        return $this;
-    }
-
-    public function getLema(): string
-    {
-        return $this->lema;
-    }
-
-    public function setLema(string $lema): static
-    {
-        $this->lema = $lema;
-
-        return $this;
-    }
-
-    public function getDescripcionSeo(): string
-    {
-        return $this->descripcionSeo;
-    }
-
-    public function setDescripcionSeo(string $descripcionSeo): static
-    {
-        $this->descripcionSeo = $descripcionSeo;
-
-        return $this;
-    }
-
-    public function getLogoHeader(): ?string
-    {
-        return $this->logoHeader;
-    }
-
-    public function setLogoHeader(?string $logoHeader): static
-    {
-        $this->logoHeader = $logoHeader;
-
-        return $this;
-    }
-
-    public function getLogoHeaderPublicPath(): string
-    {
-        return $this->logoHeader
-            ? 'uploads/identidad/' . ltrim($this->logoHeader, '/')
-            : 'images/brand/logo_header.png';
-    }
-
-    public function getAlturaLogoHeader(): int
-    {
-        return max(32, min(110, $this->alturaLogoHeader));
-    }
-
-    public function setAlturaLogoHeader(int $alturaLogoHeader): static
-    {
-        $this->alturaLogoHeader = $alturaLogoHeader;
-
-        return $this;
-    }
-
-    public function getLogoFooter(): ?string
-    {
-        return $this->logoFooter;
-    }
-
-    public function setLogoFooter(?string $logoFooter): static
-    {
-        $this->logoFooter = $logoFooter;
-
-        return $this;
-    }
-
-    public function getLogoFooterPublicPath(): string
-    {
-        return $this->logoFooter
-            ? 'uploads/identidad/' . ltrim($this->logoFooter, '/')
-            : 'images/brand/logo-horizontal-blanco.png';
-    }
-
-    public function getAlturaLogoFooter(): int
-    {
-        return max(32, min(110, $this->alturaLogoFooter));
-    }
-
-    public function setAlturaLogoFooter(int $alturaLogoFooter): static
-    {
-        $this->alturaLogoFooter = $alturaLogoFooter;
-
-        return $this;
-    }
-
-    public function getFavicon(): ?string
-    {
-        return $this->favicon;
-    }
-
-    public function setFavicon(?string $favicon): static
-    {
-        $this->favicon = $favicon;
-
-        return $this;
-    }
-
-    public function getFaviconPublicPath(): string
-    {
-        return $this->favicon
-            ? 'uploads/identidad/' . ltrim($this->favicon, '/')
-            : 'images/brand/favicon.png';
-    }
-
-    public function getFaviconAdmin(): ?string
-    {
-        return $this->faviconAdmin;
-    }
-
-    public function setFaviconAdmin(?string $faviconAdmin): static
-    {
-        $this->faviconAdmin = $faviconAdmin;
-
-        return $this;
-    }
-
-    public function getFaviconAdminPublicPath(): string
-    {
-        return $this->faviconAdmin
-            ? 'uploads/identidad/' . ltrim($this->faviconAdmin, '/')
-            : 'images/brand/favicon_admin.png';
-    }
-
-    public function getDescripcionFooter(): string
-    {
-        return $this->descripcionFooter;
-    }
-
-    public function setDescripcionFooter(string $descripcionFooter): static
-    {
-        $this->descripcionFooter = $descripcionFooter;
-
-        return $this;
-    }
-
-    public function getTituloColumnaFooter1(): string
-    {
-        return $this->tituloColumnaFooter1;
-    }
-
-    public function setTituloColumnaFooter1(string $tituloColumnaFooter1): static
-    {
-        $this->tituloColumnaFooter1 = $tituloColumnaFooter1;
-
-        return $this;
-    }
-
-    public function getTituloColumnaFooter2(): string
-    {
-        return $this->tituloColumnaFooter2;
-    }
-
-    public function setTituloColumnaFooter2(string $tituloColumnaFooter2): static
-    {
-        $this->tituloColumnaFooter2 = $tituloColumnaFooter2;
-
-        return $this;
-    }
-
-    public function getTextoCopyright(): string
-    {
-        return $this->textoCopyright;
-    }
-
-    public function setTextoCopyright(string $textoCopyright): static
-    {
-        $this->textoCopyright = $textoCopyright;
-
-        return $this;
-    }
-
-    public function getTextoPieDerecho(): string
-    {
-        return $this->textoPieDerecho;
-    }
-
-    public function setTextoPieDerecho(string $textoPieDerecho): static
-    {
-        $this->textoPieDerecho = $textoPieDerecho;
-
-        return $this;
-    }
-
-    public function isMostrarBotonHeader(): bool
-    {
-        return $this->mostrarBotonHeader;
-    }
-
-    public function setMostrarBotonHeader(bool $mostrarBotonHeader): static
-    {
-        $this->mostrarBotonHeader = $mostrarBotonHeader;
-
-        return $this;
-    }
-
-    public function getTextoBotonHeader(): string
-    {
-        return $this->textoBotonHeader;
-    }
-
-    public function setTextoBotonHeader(string $textoBotonHeader): static
-    {
-        $this->textoBotonHeader = $textoBotonHeader;
-
-        return $this;
-    }
-
-    public function getUrlBotonHeader(): string
-    {
-        return $this->urlBotonHeader;
-    }
-
-    public function setUrlBotonHeader(string $urlBotonHeader): static
-    {
-        $this->urlBotonHeader = $urlBotonHeader;
-
-        return $this;
-    }
-
-    public function getUrlFacebook(): ?string
-    {
-        return $this->urlFacebook;
-    }
-
-    public function setUrlFacebook(?string $urlFacebook): static
-    {
-        $this->urlFacebook = $urlFacebook !== null && trim($urlFacebook) !== '' ? trim($urlFacebook) : null;
-
-        return $this;
-    }
-
-    public function getUrlInstagram(): ?string
-    {
-        return $this->urlInstagram;
-    }
-
-    public function setUrlInstagram(?string $urlInstagram): static
-    {
-        $this->urlInstagram = $urlInstagram !== null && trim($urlInstagram) !== '' ? trim($urlInstagram) : null;
-
-        return $this;
-    }
-
-    public function getUrlYoutube(): ?string
-    {
-        return $this->urlYoutube;
-    }
-
-    public function setUrlYoutube(?string $urlYoutube): static
-    {
-        $this->urlYoutube = $urlYoutube !== null && trim($urlYoutube) !== '' ? trim($urlYoutube) : null;
-
-        return $this;
-    }
-
-    public function getUrlPatreon(): ?string
-    {
-        return $this->urlPatreon;
-    }
-
-    public function setUrlPatreon(?string $urlPatreon): static
-    {
-        $this->urlPatreon = $urlPatreon !== null && trim($urlPatreon) !== '' ? trim($urlPatreon) : null;
-
-        return $this;
-    }
-
-    public function getActualizadoEn(): \DateTimeImmutable
-    {
-        return $this->actualizadoEn;
-    }
-
-    public function setActualizadoEn(\DateTimeImmutable $actualizadoEn): static
-    {
-        $this->actualizadoEn = $actualizadoEn;
-
-        return $this;
-    }
-
-    public function __toString(): string
-    {
-        return $this->nombreSitio;
-    }
+    public function getId(): ?int { return $this->id; }
+    public function getNombreSitio(): string { return $this->nombreSitio; }
+    public function setNombreSitio(string $v): static { $this->nombreSitio = $v; return $this; }
+    public function getLema(): string { return $this->lema; }
+    public function setLema(string $v): static { $this->lema = $v; return $this; }
+    public function getDescripcionSeo(): string { return $this->descripcionSeo; }
+    public function setDescripcionSeo(string $v): static { $this->descripcionSeo = $v; return $this; }
+    public function getLogoHeader(): ?string { return $this->logoHeader; }
+    public function setLogoHeader(?string $v): static { $this->logoHeader = $v; return $this; }
+    public function getLogoHeaderPublicPath(): string { return $this->logoHeader ? 'uploads/identidad/' . ltrim($this->logoHeader, '/') : 'images/brand/logo-header.svg'; }
+    public function getAlturaLogoHeader(): int { return max(28, min(110, $this->alturaLogoHeader)); }
+    public function setAlturaLogoHeader(int $v): static { $this->alturaLogoHeader = $v; return $this; }
+    public function getLogoFooter(): ?string { return $this->logoFooter; }
+    public function setLogoFooter(?string $v): static { $this->logoFooter = $v; return $this; }
+    public function getLogoFooterPublicPath(): string { return $this->logoFooter ? 'uploads/identidad/' . ltrim($this->logoFooter, '/') : 'images/brand/logo-footer.svg'; }
+    public function getAlturaLogoFooter(): int { return max(28, min(110, $this->alturaLogoFooter)); }
+    public function setAlturaLogoFooter(int $v): static { $this->alturaLogoFooter = $v; return $this; }
+    public function getFavicon(): ?string { return $this->favicon; }
+    public function setFavicon(?string $v): static { $this->favicon = $v; return $this; }
+    public function getFaviconPublicPath(): string { return $this->favicon ? 'uploads/identidad/' . ltrim($this->favicon, '/') : 'images/brand/favicon.svg'; }
+    public function getFaviconAdmin(): ?string { return $this->faviconAdmin; }
+    public function setFaviconAdmin(?string $v): static { $this->faviconAdmin = $v; return $this; }
+    public function getFaviconAdminPublicPath(): string { return $this->faviconAdmin ? 'uploads/identidad/' . ltrim($this->faviconAdmin, '/') : 'images/brand/favicon-admin.svg'; }
+    public function getDescripcionFooter(): string { return $this->descripcionFooter; }
+    public function setDescripcionFooter(string $v): static { $this->descripcionFooter = $v; return $this; }
+    public function getTituloColumnaFooter1(): string { return $this->tituloColumnaFooter1; }
+    public function setTituloColumnaFooter1(string $v): static { $this->tituloColumnaFooter1 = $v; return $this; }
+    public function getTituloColumnaFooter2(): string { return $this->tituloColumnaFooter2; }
+    public function setTituloColumnaFooter2(string $v): static { $this->tituloColumnaFooter2 = $v; return $this; }
+    public function getTextoCopyright(): string { return $this->textoCopyright; }
+    public function setTextoCopyright(string $v): static { $this->textoCopyright = $v; return $this; }
+    public function getTextoPieDerecho(): string { return $this->textoPieDerecho; }
+    public function setTextoPieDerecho(string $v): static { $this->textoPieDerecho = $v; return $this; }
+    public function isMostrarBotonHeader(): bool { return $this->mostrarBotonHeader; }
+    public function setMostrarBotonHeader(bool $v): static { $this->mostrarBotonHeader = $v; return $this; }
+    public function getTextoBotonHeader(): string { return $this->textoBotonHeader; }
+    public function setTextoBotonHeader(string $v): static { $this->textoBotonHeader = $v; return $this; }
+    public function getUrlBotonHeader(): string { return $this->urlBotonHeader; }
+    public function setUrlBotonHeader(string $v): static { $this->urlBotonHeader = $v; return $this; }
+    public function getUrlFacebook(): ?string { return $this->urlFacebook; }
+    public function setUrlFacebook(?string $v): static { $this->urlFacebook = $v !== null && trim($v) !== '' ? trim($v) : null; return $this; }
+    public function getUrlInstagram(): ?string { return $this->urlInstagram; }
+    public function setUrlInstagram(?string $v): static { $this->urlInstagram = $v !== null && trim($v) !== '' ? trim($v) : null; return $this; }
+    public function getUrlYoutube(): ?string { return $this->urlYoutube; }
+    public function setUrlYoutube(?string $v): static { $this->urlYoutube = $v !== null && trim($v) !== '' ? trim($v) : null; return $this; }
+    public function getUrlPatreon(): ?string { return $this->urlPatreon; }
+    public function setUrlPatreon(?string $v): static { $this->urlPatreon = $v !== null && trim($v) !== '' ? trim($v) : null; return $this; }
+    public function getActualizadoEn(): \DateTimeImmutable { return $this->actualizadoEn; }
+    public function setActualizadoEn(\DateTimeImmutable $v): static { $this->actualizadoEn = $v; return $this; }
+    public function __toString(): string { return $this->nombreSitio; }
 }

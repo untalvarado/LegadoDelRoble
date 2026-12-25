@@ -16,7 +16,7 @@ use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 
 #[AsCommand(
     name: 'app:crear-admin',
-    description: 'Crea o actualiza un usuario administrador para el panel de El Legado del Roble',
+    description: 'Crea o actualiza un usuario para el panel administrativo',
 )]
 class CreateAdminUserCommand extends Command
 {
@@ -34,7 +34,7 @@ class CreateAdminUserCommand extends Command
             ->addArgument('email', InputArgument::REQUIRED, 'Correo electrónico del usuario')
             ->addArgument('password', InputArgument::REQUIRED, 'Contraseña inicial (mínimo 8 caracteres)')
             ->addArgument('nombre', InputArgument::OPTIONAL, 'Nombre visible', 'Administrador')
-            ->addOption('rol', 'r', InputOption::VALUE_OPTIONAL, 'Rol del usuario (ROLE_ADMIN, ROLE_EDITOR, ROLE_GESTOR_CAMPO, ROLE_GESTOR_TIENDA)', 'ROLE_ADMIN');
+            ->addOption('rol', 'r', InputOption::VALUE_OPTIONAL, 'Rol del usuario (ROLE_ADMIN, ROLE_EDITOR, ROLE_COLABORADOR)', 'ROLE_ADMIN');
     }
 
     protected function execute(InputInterface $input, OutputInterface $output): int
@@ -46,7 +46,7 @@ class CreateAdminUserCommand extends Command
         $nombre = trim((string) $input->getArgument('nombre'));
         $rol = strtoupper(trim((string) $input->getOption('rol')));
 
-        $rolesValidos = ['ROLE_ADMIN', 'ROLE_EDITOR', 'ROLE_GESTOR_CAMPO', 'ROLE_GESTOR_TIENDA', 'ROLE_USER'];
+        $rolesValidos = ['ROLE_ADMIN', 'ROLE_EDITOR', 'ROLE_COLABORADOR', 'ROLE_USER'];
         if (!in_array($rol, $rolesValidos, true)) {
             $io->error('Rol inválido. Opciones permitidas: ' . implode(', ', $rolesValidos));
 

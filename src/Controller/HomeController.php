@@ -14,39 +14,21 @@ class HomeController extends AbstractController
         return $this->render('home/index.html.twig');
     }
 
-    #[Route('/general-robleton', name: 'app_general_robleton')]
-    public function generalRobleton(): Response
+    #[Route('/nosotros', name: 'app_nosotros')]
+    public function nosotros(): Response
     {
         return $this->render('pages/pagina_bloques.html.twig', [
-            'titulo' => 'El General Robleton',
-            'pagina' => 'general_robleton',
+            'titulo' => 'Nosotros',
+            'pagina' => 'nosotros',
         ]);
     }
 
-    #[Route('/tienda', name: 'app_tienda')]
-    public function tienda(): Response
+    #[Route('/contacto', name: 'app_contacto')]
+    public function contacto(): Response
     {
         return $this->render('pages/pagina_bloques.html.twig', [
-            'titulo' => 'Adopta un Roble y Talleres',
-            'pagina' => 'tienda',
-        ]);
-    }
-
-    #[Route('/comunidad', name: 'app_comunidad')]
-    public function comunidad(): Response
-    {
-        return $this->render('pages/pagina_bloques.html.twig', [
-            'titulo' => 'Guardianes del Bosque',
-            'pagina' => 'comunidad',
-        ]);
-    }
-
-    #[Route('/empresas', name: 'app_empresas')]
-    public function empresas(): Response
-    {
-        return $this->render('pages/pagina_bloques.html.twig', [
-            'titulo' => 'Empresas y Alianzas B2B',
-            'pagina' => 'empresas',
+            'titulo' => 'Contacto',
+            'pagina' => 'contacto',
         ]);
     }
 }

@@ -24,7 +24,7 @@ use Symfony\Component\String\Slugger\SluggerInterface;
 /**
  * @extends AbstractCrudController<AlbumGaleria>
  */
-#[IsGranted('ROLE_GESTOR_CAMPO')]
+#[IsGranted('ROLE_COLABORADOR')]
 class AlbumGaleriaCrudController extends AbstractCrudController
 {
     public function __construct(
@@ -61,11 +61,8 @@ class AlbumGaleriaCrudController extends AbstractCrudController
             ->setTargetFieldName('titulo')
             ->setRequired(false)
             ->hideOnIndex();
-        yield DateField::new('fechaEvento', 'Fecha del evento / jornada')
+        yield DateField::new('fechaEvento', 'Fecha del evento')
             ->setRequired(false);
-        yield AssociationField::new('siembra', 'Vincular a jornada del Mapa (opcional)')
-            ->setRequired(false)
-            ->setHelp('Si lo vinculas a una siembra, todas las fotos de este álbum aparecerán automáticamente en su ficha del mapa.');
         yield IntegerField::new('cantidadFotosPublicadas', 'Fotos')
             ->onlyOnIndex();
         yield ImageField::new('imagenPortada', 'Portada del álbum (opcional)')

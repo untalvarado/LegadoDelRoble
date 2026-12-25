@@ -22,13 +22,10 @@ class ElementoMenu
 
     public const RUTAS_INTERNAS = [
         'Inicio (/)' => 'app_home',
-        'El Mapa del Legado (/mapa)' => 'app_mapa',
-        'El General Robleton (/general-robleton)' => 'app_general_robleton',
-        'El Diario de Robleton (/blog)' => 'app_blog',
-        'Galería de Fotos (/galeria)' => 'app_galeria',
-        'Adopta / Talleres (/tienda)' => 'app_tienda',
-        'Guardianes del Bosque (/comunidad)' => 'app_comunidad',
-        'Empresas B2B (/empresas)' => 'app_empresas',
+        'Nosotros (/nosotros)' => 'app_nosotros',
+        'Blog (/blog)' => 'app_blog',
+        'Galería (/galeria)' => 'app_galeria',
+        'Contacto (/contacto)' => 'app_contacto',
         'Acceso Administración (/ingresar)' => 'app_login',
     ];
 

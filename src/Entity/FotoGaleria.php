@@ -18,10 +18,6 @@ class FotoGaleria
     #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
     private ?AlbumGaleria $album = null;
 
-    #[ORM\ManyToOne]
-    #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
-    private ?Siembra $siembra = null;
-
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $archivo = null;
 
@@ -61,18 +57,6 @@ class FotoGaleria
     public function setAlbum(?AlbumGaleria $album): static
     {
         $this->album = $album;
-
-        return $this;
-    }
-
-    public function getSiembra(): ?Siembra
-    {
-        return $this->siembra;
-    }
-
-    public function setSiembra(?Siembra $siembra): static
-    {
-        $this->siembra = $siembra;
 
         return $this;
     }

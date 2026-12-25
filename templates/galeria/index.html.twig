@@ -2,19 +2,19 @@
 
 {% block title %}Galería de Fotos{% endblock %}
 
-{% block meta_description %}Álbumes fotográficos de El Legado del Roble: vivero, germinación de bellotas y jornadas de siembra de roble andino en Boyacá.{% endblock %}
+{% block meta_description %}Álbumes fotográficos optimizados en WebP.{% endblock %}
 
 {% block body %}
-    <section class="border-b border-roble-corteza/10 bg-patron-hojas">
+    <section class="border-b border-brand-ink/10 bg-patron-sutil">
         <div class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
             <div class="max-w-2xl">
-                <span class="inline-flex items-center gap-2 rounded-full bg-roble-bosque/10 px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-roble-bosque">
-                    <span class="h-2 w-2 rounded-full bg-roble-brote"></span>
-                    Memoria visual del bosque
+                <span class="inline-flex items-center gap-2 rounded-full bg-brand-accent-light px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-brand-primary">
+                    <span class="h-2 w-2 rounded-full bg-brand-accent"></span>
+                    Colecciones visuales
                 </span>
-                <h1 class="mt-4 text-3xl font-bold text-roble-corteza sm:text-5xl">Galería de Fotos</h1>
-                <p class="mt-3 text-base text-roble-corteza/80">
-                    Explora nuestros álbumes fotográficos desde la germinación de cada bellota en vivero hasta las jornadas comunitarias en campo.
+                <h1 class="mt-4 text-3xl font-extrabold text-brand-ink sm:text-5xl">Galería de Fotos</h1>
+                <p class="mt-3 text-base text-brand-muted">
+                    Explora nuestros álbumes fotográficos con carga optimizada en formato WebP y visor a pantalla completa.
                 </p>
             </div>
         </div>
@@ -22,24 +22,19 @@
 
     <section class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
         {% if albumes|length == 0 %}
-            <div class="rounded-3xl border border-roble-corteza/10 bg-white p-10 text-center shadow-xs">
-                <h2 class="text-2xl font-bold text-roble-corteza">Aún no hay álbumes publicados</h2>
-                <p class="mt-2 text-sm text-roble-corteza/75">Pronto subiremos las fotografías de nuestras jornadas de siembra.</p>
+            <div class="rounded-3xl border border-brand-ink/10 bg-white p-10 text-center shadow-xs">
+                <h2 class="text-2xl font-bold text-brand-ink">Aún no hay álbumes publicados</h2>
+                <p class="mt-2 text-sm text-brand-muted">Crea álbumes y sube fotografías desde Panel Admin → Galería.</p>
             </div>
         {% else %}
             <div class="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
                 {% for album in albumes %}
-                    <article class="group flex flex-col overflow-hidden rounded-3xl border border-roble-corteza/10 bg-white shadow-xs hover:shadow-md transition-shadow">
-                        <a href="{{ path('app_galeria_album', { slug: album.slug }) }}" class="relative block h-64 overflow-hidden bg-roble-arena/60">
+                    <article class="group flex flex-col overflow-hidden rounded-3xl border border-brand-ink/10 bg-white shadow-xs hover:shadow-md transition-shadow">
+                        <a href="{{ path('app_galeria_album', { slug: album.slug }) }}" class="relative block h-64 overflow-hidden bg-brand-surface">
                             {% if album.portadaPublicPath %}
-                                <img
-                                    src="{{ asset(album.portadaPublicPath) }}"
-                                    alt="{{ album.titulo }}"
-                                    loading="{{ loop.first ? 'eager' : 'lazy' }}"
-                                    class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-                                >
+                                <img src="{{ asset(album.portadaPublicPath) }}" alt="{{ album.titulo }}" loading="{{ loop.first ? 'eager' : 'lazy' }}" class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105">
                             {% endif %}
-                            <span class="absolute bottom-3 right-3 rounded-full bg-roble-corteza/80 px-3 py-1 text-xs font-bold text-white backdrop-blur-xs">
+                            <span class="absolute bottom-3 right-3 rounded-full bg-brand-primary-dark/80 px-3 py-1 text-xs font-bold text-white backdrop-blur-xs">
                                 {{ album.cantidadFotosPublicadas }} fotos
                             </span>
                         </a>
@@ -47,29 +42,18 @@
                         <div class="flex flex-1 flex-col justify-between p-6">
                             <div>
                                 {% if album.fechaEvento %}
-                                    <p class="text-xs font-semibold uppercase tracking-wider text-roble-bosque">{{ album.fechaEvento|date('d/m/Y') }}</p>
+                                    <p class="text-xs font-semibold uppercase tracking-wider text-brand-accent">{{ album.fechaEvento|date('d/m/Y') }}</p>
                                 {% endif %}
-                                <h2 class="mt-2 text-2xl font-bold text-roble-corteza">
-                                    <a href="{{ path('app_galeria_album', { slug: album.slug }) }}" class="hover:text-roble-bosque transition-colors">
-                                        {{ album.titulo }}
-                                    </a>
+                                <h2 class="mt-2 text-2xl font-bold text-brand-ink">
+                                    <a href="{{ path('app_galeria_album', { slug: album.slug }) }}" class="hover:text-brand-accent transition-colors">{{ album.titulo }}</a>
                                 </h2>
                                 {% if album.descripcion %}
-                                    <p class="mt-2.5 text-sm leading-relaxed text-roble-corteza/75">{{ album.descripcion }}</p>
+                                    <p class="mt-2.5 text-sm leading-relaxed text-brand-muted">{{ album.descripcion }}</p>
                                 {% endif %}
                             </div>
 
-                            <div class="mt-6 flex items-center justify-between border-t border-roble-corteza/10 pt-4 text-xs">
-                                {% if album.siembra %}
-                                    <a href="{{ path('app_mapa_detalle', { id: album.siembra.id }) }}" class="font-semibold text-roble-bellota hover:underline">
-                                        Ver en el mapa
-                                    </a>
-                                {% else %}
-                                    <span class="text-roble-corteza/55">El Legado del Roble</span>
-                                {% endif %}
-                                <a href="{{ path('app_galeria_album', { slug: album.slug }) }}" class="font-bold text-roble-bosque hover:underline">
-                                    Abrir álbum &rarr;
-                                </a>
+                            <div class="mt-6 flex items-center justify-end border-t border-brand-ink/10 pt-4 text-xs">
+                                <a href="{{ path('app_galeria_album', { slug: album.slug }) }}" class="font-bold text-brand-accent hover:underline">Abrir álbum &rarr;</a>
                             </div>
                         </div>
                     </article>

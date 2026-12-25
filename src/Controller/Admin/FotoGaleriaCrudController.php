@@ -21,7 +21,7 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 /**
  * @extends AbstractCrudController<FotoGaleria>
  */
-#[IsGranted('ROLE_GESTOR_CAMPO')]
+#[IsGranted('ROLE_COLABORADOR')]
 class FotoGaleriaCrudController extends AbstractCrudController
 {
     public function __construct(
@@ -49,7 +49,6 @@ class FotoGaleriaCrudController extends AbstractCrudController
     {
         return $filters
             ->add(EntityFilter::new('album', 'Álbum'))
-            ->add(EntityFilter::new('siembra', 'Siembra'))
             ->add(BooleanFilter::new('publicado', 'Publicada'));
     }
 
@@ -67,9 +66,6 @@ class FotoGaleriaCrudController extends AbstractCrudController
         yield TextField::new('pieDeFoto', 'Pie de foto (opcional)')
             ->setRequired(false)
             ->hideOnIndex();
-        yield AssociationField::new('siembra', 'Siembra en el mapa (opcional)')
-            ->setRequired(false)
-            ->setHelp('Asocia esta foto directamente a una jornada del mapa para mostrarla en su ficha.');
         yield IntegerField::new('orden', 'Orden');
         yield BooleanField::new('publicado', 'Publicada');
     }

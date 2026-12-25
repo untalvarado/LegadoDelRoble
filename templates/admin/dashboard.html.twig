@@ -1,21 +1,11 @@
 {% extends '@EasyAdmin/page/content.html.twig' %}
 
 {% block content_title %}
-    Panel de Control — El Legado del Roble
+    Panel de Control — {{ sitio_config().nombreSitio }}
 {% endblock %}
 
 {% block main %}
     <div class="row g-4 mb-4">
-        <div class="col-md-4 col-xl-2">
-            <div class="card border-0 shadow-sm h-100">
-                <div class="card-body">
-                    <span class="badge bg-success mb-2">Mapa</span>
-                    <h5 class="card-title fw-bold">{{ impacto.totalRobles }} Robles</h5>
-                    <p class="card-text text-muted small mb-0">{{ impacto.totalJornadas }} jornadas activas.</p>
-                </div>
-            </div>
-        </div>
-
         <div class="col-md-4 col-xl-2">
             <div class="card border-0 shadow-sm h-100">
                 <div class="card-body">
@@ -32,7 +22,7 @@
                     <div class="card-body">
                         <span class="badge bg-warning text-dark mb-2">Blog</span>
                         <h5 class="card-title fw-bold">{{ total_articulos }} Artículos</h5>
-                        <p class="card-text text-muted small mb-0">El Diario de Robleton.</p>
+                        <p class="card-text text-muted small mb-0">Publicaciones activas.</p>
                     </div>
                 </div>
             </div>
@@ -64,7 +54,7 @@
                     <div class="card-body">
                         <span class="badge bg-secondary mb-2">Seguridad</span>
                         <h5 class="card-title fw-bold">{{ total_usuarios }} Usuario(s)</h5>
-                        <p class="card-text text-muted small mb-0">Roles activos.</p>
+                        <p class="card-text text-muted small mb-0">Admin, Editor y Colaborador.</p>
                     </div>
                 </div>
             </div>

@@ -1,6 +1,6 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}{{ articulo.seoTitle }} — El Diario de Robleton{% endblock %}
+{% block title %}{{ articulo.seoTitle }} — Blog{% endblock %}
 
 {% block meta_description %}{{ articulo.seoDescription }}{% endblock %}
 
@@ -8,7 +8,7 @@
 
 {% block og_type %}article{% endblock %}
 
-{% block og_image %}{{ articulo.imagenPublicPath|default('images/brand/og-share.jpg') }}{% endblock %}
+{% block og_image %}{{ articulo.imagenPublicPath|default('images/brand/og-share.svg') }}{% endblock %}
 
 {% block structured_data %}
     <script type="application/ld+json">
@@ -20,7 +20,7 @@
             'datePublished': articulo.publicadoEn|date('c'),
             'dateModified': articulo.actualizadoEn|date('c'),
             'author': { '@type': 'Person', 'name': articulo.autorNombre },
-            'image': app.request.schemeAndHttpHost ~ asset(articulo.imagenPublicPath|default('images/brand/og-share.jpg')),
+            'image': app.request.schemeAndHttpHost ~ asset(articulo.imagenPublicPath|default('images/brand/og-share.svg')),
             'mainEntityOfPage': app.request.schemeAndHttpHost ~ app.request.pathInfo
         }|json_encode(constant('JSON_UNESCAPED_SLASHES') b-or constant('JSON_UNESCAPED_UNICODE'))|raw }}
     </script>
@@ -28,85 +28,54 @@
 
 {% block body %}
     <article class="mx-auto max-w-4xl px-4 py-10 sm:px-6 lg:py-14">
-        <a href="{{ path('app_blog') }}" class="inline-flex items-center gap-1.5 text-sm font-semibold text-roble-bosque hover:underline">
-            &larr; Volver a El Diario de Robleton
+        <a href="{{ path('app_blog') }}" class="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-accent hover:underline">
+            &larr; Volver al Blog
         </a>
 
         <header class="mt-6">
             <div class="flex flex-wrap items-center gap-3 text-xs font-semibold">
                 {% if articulo.categoria %}
-                    <a href="{{ path('app_blog', { categoria: articulo.categoria.slug }) }}" class="rounded-full bg-roble-brote/25 px-3.5 py-1 font-bold text-roble-bosque hover:bg-roble-brote/40">
+                    <a href="{{ path('app_blog', { categoria: articulo.categoria.slug }) }}" class="rounded-full bg-brand-accent-light px-3.5 py-1 font-bold text-brand-primary">
                         {{ articulo.categoria.nombre }}
                     </a>
                 {% endif %}
-                <span class="text-roble-corteza/65">{{ articulo.publicadoEn|date('d/m/Y') }}</span>
-                <span class="text-roble-corteza/65">· {{ articulo.tiempoLecturaMinutos }} min de lectura</span>
-                <span class="text-roble-corteza/75">· Por <strong>{{ articulo.autorNombre }}</strong></span>
+                <span class="text-brand-muted">{{ articulo.publicadoEn|date('d/m/Y') }}</span>
+                <span class="text-brand-muted">· {{ articulo.tiempoLecturaMinutos }} min de lectura</span>
+                <span class="text-brand-muted">· Por <strong class="text-brand-ink">{{ articulo.autorNombre }}</strong></span>
             </div>
 
-            <h1 class="mt-4 text-3xl font-bold leading-tight text-roble-corteza sm:text-5xl">
-                {{ articulo.titulo }}
-            </h1>
-
-            <p class="mt-4 text-lg leading-relaxed text-roble-corteza/80">
-                {{ articulo.extracto }}
-            </p>
+            <h1 class="mt-4 text-3xl font-extrabold leading-tight text-brand-ink sm:text-5xl">{{ articulo.titulo }}</h1>
+            <p class="mt-4 text-lg leading-relaxed text-brand-muted">{{ articulo.extracto }}</p>
         </header>
 
         {% if articulo.imagenPublicPath %}
-            <figure class="mt-8 overflow-hidden rounded-3xl border border-roble-corteza/10 bg-white shadow-sm">
-                <img
-                    src="{{ asset(articulo.imagenPublicPath) }}"
-                    alt="{{ articulo.titulo }}"
-                    class="max-h-[500px] w-full object-cover"
-                    fetchpriority="high"
-                >
+            <figure class="mt-8 overflow-hidden rounded-3xl border border-brand-ink/10 bg-white shadow-sm">
+                <img src="{{ asset(articulo.imagenPublicPath) }}" alt="{{ articulo.titulo }}" class="max-h-[500px] w-full object-cover" fetchpriority="high">
             </figure>
         {% endif %}
 
-        <div class="mt-8 rounded-3xl border border-roble-corteza/10 bg-white p-7 sm:p-10 shadow-xs space-y-5 text-base leading-relaxed text-roble-corteza/85 [&_h2]:font-display [&_h2]:text-2xl [&_h2]:font-bold [&_h2]:text-roble-corteza [&_h2]:mt-6 [&_h3]:font-display [&_h3]:text-xl [&_h3]:font-bold [&_h3]:text-roble-corteza [&_h3]:mt-5 [&_a]:text-roble-bosque [&_a]:font-semibold [&_a]:underline [&_ul]:list-disc [&_ul]:pl-6 [&_ol]:list-decimal [&_ol]:pl-6">
+        <div class="mt-8 rounded-3xl border border-brand-ink/10 bg-white p-7 sm:p-10 shadow-xs space-y-5 text-base leading-relaxed text-brand-ink/85 [&_h2]:text-2xl [&_h2]:font-bold [&_h2]:mt-6 [&_h3]:text-xl [&_h3]:font-bold [&_h3]:mt-5 [&_a]:text-brand-accent [&_a]:font-semibold [&_a]:underline [&_ul]:list-disc [&_ul]:pl-6 [&_ol]:list-decimal [&_ol]:pl-6">
             {{ articulo.contenido|raw }}
         </div>
 
-        {% if articulo.siembraRelacionada %}
-            {% set s = articulo.siembraRelacionada %}
-            <div class="mt-8 rounded-3xl border border-roble-bosque/20 bg-roble-arena/70 p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                <div>
-                    <p class="text-xs font-bold uppercase tracking-wider text-roble-bosque">Siembra vinculada en el mapa</p>
-                    <h2 class="mt-1 text-xl font-bold text-roble-corteza">{{ s.nombreLugar }} ({{ s.numeroPlantas }} robles)</h2>
-                    <p class="text-sm text-roble-corteza/75">{{ s.municipio|default('Boyacá') }} · {{ s.fechaSiembra|date('d/m/Y') }}</p>
-                </div>
-                <a href="{{ path('app_mapa_detalle', { id: s.id }) }}" class="shrink-0 rounded-full bg-roble-bosque px-5 py-2.5 text-center text-sm font-bold text-white hover:bg-roble-bosque-oscuro transition-colors">
-                    Ver en El Mapa del Legado &rarr;
-                </a>
-            </div>
-        {% endif %}
-
-        {# Botones para compartir en redes #}
         {% set url_actual = app.request.uri %}
-        <div class="mt-8 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-roble-corteza/10 bg-white px-6 py-4">
-            <span class="text-sm font-bold text-roble-corteza">Comparte esta historia:</span>
+        <div class="mt-8 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-brand-ink/10 bg-white px-6 py-4">
+            <span class="text-sm font-bold text-brand-ink">Comparte este artículo:</span>
             <div class="flex flex-wrap gap-2">
-                <a href="https://www.facebook.com/sharer/sharer.php?u={{ url_actual|url_encode }}" target="_blank" rel="noopener noreferrer" class="rounded-full bg-roble-arena px-4 py-2 text-xs font-bold text-roble-corteza hover:bg-roble-bosque hover:text-white transition-colors">
-                    Facebook
-                </a>
-                <a href="https://wa.me/?text={{ (articulo.titulo ~ ' ' ~ url_actual)|url_encode }}" target="_blank" rel="noopener noreferrer" class="rounded-full bg-roble-arena px-4 py-2 text-xs font-bold text-roble-corteza hover:bg-roble-bosque hover:text-white transition-colors">
-                    WhatsApp
-                </a>
-                <button type="button" onclick="navigator.clipboard.writeText(window.location.href).then(() => this.textContent = 'Enlace copiado')" class="rounded-full bg-roble-arena px-4 py-2 text-xs font-bold text-roble-corteza hover:bg-roble-bosque hover:text-white transition-colors">
-                    Copiar enlace
-                </button>
+                <a href="https://www.facebook.com/sharer/sharer.php?u={{ url_actual|url_encode }}" target="_blank" rel="noopener noreferrer" class="rounded-full bg-brand-surface px-4 py-2 text-xs font-bold text-brand-ink hover:bg-brand-accent hover:text-white transition-colors">Facebook</a>
+                <a href="https://wa.me/?text={{ (articulo.titulo ~ ' ' ~ url_actual)|url_encode }}" target="_blank" rel="noopener noreferrer" class="rounded-full bg-brand-surface px-4 py-2 text-xs font-bold text-brand-ink hover:bg-brand-accent hover:text-white transition-colors">WhatsApp</a>
+                <button type="button" onclick="navigator.clipboard.writeText(window.location.href).then(() => this.textContent = 'Enlace copiado')" class="rounded-full bg-brand-surface px-4 py-2 text-xs font-bold text-brand-ink hover:bg-brand-accent hover:text-white transition-colors">Copiar enlace</button>
             </div>
         </div>
 
         {% if recientes|length > 0 %}
-            <section class="mt-14 border-t border-roble-corteza/10 pt-10">
-                <h2 class="text-2xl font-bold text-roble-corteza">Más en El Diario de Robleton</h2>
+            <section class="mt-14 border-t border-brand-ink/10 pt-10">
+                <h2 class="text-2xl font-bold text-brand-ink">Artículos recientes</h2>
                 <div class="mt-6 grid gap-6 sm:grid-cols-3">
                     {% for rec in recientes %}
-                        <a href="{{ path('app_blog_detalle', { slug: rec.slug }) }}" class="rounded-2xl border border-roble-corteza/10 bg-white p-5 shadow-xs hover:border-roble-bosque transition-colors">
-                            <p class="text-xs text-roble-corteza/60">{{ rec.publicadoEn|date('d/m/Y') }}</p>
-                            <h3 class="mt-2 font-display text-base font-bold text-roble-corteza leading-snug">{{ rec.titulo }}</h3>
+                        <a href="{{ path('app_blog_detalle', { slug: rec.slug }) }}" class="rounded-2xl border border-brand-ink/10 bg-white p-5 shadow-xs hover:border-brand-accent transition-colors">
+                            <p class="text-xs text-brand-muted">{{ rec.publicadoEn|date('d/m/Y') }}</p>
+                            <h3 class="mt-2 text-base font-bold text-brand-ink leading-snug">{{ rec.titulo }}</h3>
                         </a>
                     {% endfor %}
                 </div>

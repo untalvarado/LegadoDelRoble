@@ -46,7 +46,7 @@ class ArticuloBlogCrudController extends AbstractCrudController
     {
         return $crud
             ->setEntityLabelInSingular('Artículo')
-            ->setEntityLabelInPlural('El Diario de Robleton (Artículos)')
+            ->setEntityLabelInPlural('Blog (Artículos)')
             ->setDefaultSort(['publicadoEn' => 'DESC'])
             ->setPaginatorPageSize(20);
     }
@@ -69,22 +69,18 @@ class ArticuloBlogCrudController extends AbstractCrudController
             ->hideOnIndex();
         yield AssociationField::new('categoria', 'Categoría');
         yield TextField::new('autorNombre', 'Autor')
-            ->setHelp('Por defecto: General Robleton.');
+            ->setHelp('Por defecto: Equipo Editorial.');
         yield DateTimeField::new('publicadoEn', 'Fecha de publicación');
         yield BooleanField::new('destacado', 'Destacado');
         yield BooleanField::new('publicado', 'Publicado');
 
-        yield FormField::addFieldset('Portada y Conexión con el Mapa');
+        yield FormField::addFieldset('Imagen de Portada');
         yield ImageField::new('imagenPortada', 'Imagen de portada')
             ->setBasePath('uploads/blog')
             ->setUploadDir('public/uploads/blog')
             ->setUploadedFileNamePattern('blog-[slug]-[timestamp].[extension]')
             ->setRequired(false)
             ->setHelp('Se optimiza automáticamente a formato WebP ligero al guardar.')
-            ->hideOnIndex();
-        yield AssociationField::new('siembraRelacionada', 'Siembra relacionada (opcional)')
-            ->setRequired(false)
-            ->setHelp('Si esta crónica habla de una jornada del mapa, vincúlala aquí.')
             ->hideOnIndex();
 
         yield FormField::addFieldset('Contenido Editorial');
