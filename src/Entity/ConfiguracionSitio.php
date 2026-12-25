@@ -99,6 +99,12 @@ class ConfiguracionSitio
     #[ORM\Column(length: 30, nullable: true)]
     private ?string $whatsappPedidos = null;
 
+    #[ORM\Column(length: 160, nullable: true)]
+    private ?string $correoNotificaciones = 'info@legadodelroble.com';
+
+    #[ORM\Column(length: 160, nullable: true)]
+    private ?string $correoRemitente = 'info@legadodelroble.com';
+
     #[ORM\Column]
     private \DateTimeImmutable $actualizadoEn;
 
@@ -487,6 +493,34 @@ class ConfiguracionSitio
     public function setWhatsappPedidos(?string $whatsappPedidos): static
     {
         $this->whatsappPedidos = $whatsappPedidos !== null && trim($whatsappPedidos) !== '' ? trim($whatsappPedidos) : null;
+
+        return $this;
+    }
+
+    public function getCorreoNotificaciones(): ?string
+    {
+        return $this->correoNotificaciones;
+    }
+
+    public function setCorreoNotificaciones(?string $correoNotificaciones): static
+    {
+        $this->correoNotificaciones = $correoNotificaciones !== null && trim($correoNotificaciones) !== ''
+            ? mb_strtolower(trim($correoNotificaciones))
+            : null;
+
+        return $this;
+    }
+
+    public function getCorreoRemitente(): ?string
+    {
+        return $this->correoRemitente;
+    }
+
+    public function setCorreoRemitente(?string $correoRemitente): static
+    {
+        $this->correoRemitente = $correoRemitente !== null && trim($correoRemitente) !== ''
+            ? mb_strtolower(trim($correoRemitente))
+            : null;
 
         return $this;
     }

@@ -8,6 +8,7 @@ use App\Repository\ConfiguracionSitioRepository;
 use App\Repository\PedidoRepository;
 use App\Repository\ProductoRepository;
 use App\Service\ImageOptimizer;
+use App\Service\NotificacionMailer;
 use App\Service\Payment\ManualLocalPaymentProvider;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -37,6 +38,7 @@ class TiendaController extends AbstractController
         ProductoRepository $productoRepository,
         EntityManagerInterface $entityManager,
         ValidatorInterface $validator,
+        NotificacionMailer $notificacionMailer,
     ): Response {
         $producto = $productoRepository->findOneBy(['slug' => $slug, 'activo' => true]);
         if ($producto === null) {
@@ -98,6 +100,7 @@ class TiendaController extends AbstractController
                 } else {
                     $entityManager->persist($pedido);
                     $entityManager->flush();
+                    $notificacionMailer->notificarPedido($pedido, false);
 
                     return $this->redirectToRoute('app_tienda_pedido', [
                         'codigo' => $pedido->getCodigoReferencia(),
@@ -121,6 +124,7 @@ class TiendaController extends AbstractController
         ConfiguracionSitioRepository $configRepository,
         ManualLocalPaymentProvider $paymentProvider,
         ImageOptimizer $imageOptimizer,
+        NotificacionMailer $notificacionMailer,
         EntityManagerInterface $entityManager,
         #[Autowire('%kernel.project_dir%')]
         string $projectDir,
@@ -157,6 +161,7 @@ class TiendaController extends AbstractController
                             ->setEstado(Pedido::ESTADO_COMPROBANTE)
                             ->setActualizadoEn(new \DateTimeImmutable());
                         $entityManager->flush();
+                        $notificacionMailer->notificarPedido($pedido, true);
 
                         $mensajeExito = '¡Comprobante recibido! Nuestro equipo verificará tu pago y te contactará por WhatsApp o correo.';
                     }

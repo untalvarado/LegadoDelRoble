@@ -103,6 +103,7 @@
                 </a>
 
                 {% set ruta_actual = app.request.attributes.get('_route') %}
+                {% set puede_ver_admin = is_granted('ROLE_ADMIN') or is_granted('ROLE_EDITOR') or is_granted('ROLE_GESTOR_CAMPO') or is_granted('ROLE_GESTOR_TIENDA') %}
                 <nav aria-label="Navegación principal" class="hidden items-center gap-1 lg:flex">
                     {% for item in menu_header %}
                         {% set activo = item.rutaInterna is not null and ruta_actual == item.rutaInterna %}
@@ -114,14 +115,14 @@
                             {{ item.etiqueta }}
                         </a>
                     {% endfor %}
-                </nav>
-
-                <div class="hidden shrink-0 items-center gap-2.5 lg:flex">
-                    {% if is_granted('ROLE_ADMIN') %}
-                        <a href="{{ path('admin') }}" class="rounded-full border border-roble-bosque/30 px-4 py-2 text-sm font-semibold text-roble-bosque hover:bg-roble-bosque hover:text-white transition-colors">
+                    {% if puede_ver_admin %}
+                        <a href="{{ path('admin') }}" class="rounded-full border border-roble-bosque/30 px-3.5 py-1.5 text-sm font-semibold text-roble-bosque hover:bg-roble-bosque hover:text-white transition-colors">
                             Panel Admin
                         </a>
                     {% endif %}
+                </nav>
+
+                <div class="hidden shrink-0 items-center gap-2.5 lg:flex">
                     {% if sitio.mostrarBotonHeader and sitio.textoBotonHeader %}
                         <a href="{{ sitio.urlBotonHeader }}" class="rounded-full bg-roble-bosque px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-roble-bosque-oscuro transition-colors">
                             {{ sitio.textoBotonHeader }}
@@ -161,7 +162,7 @@
                                 {{ sitio.textoBotonHeader }}
                             </a>
                         {% endif %}
-                        {% if is_granted('ROLE_ADMIN') %}
+                        {% if puede_ver_admin %}
                             <a href="{{ path('admin') }}" class="rounded-xl border border-roble-bosque/30 px-4 py-2.5 text-center text-sm font-semibold text-roble-bosque">
                                 Ir al Panel Admin
                             </a>

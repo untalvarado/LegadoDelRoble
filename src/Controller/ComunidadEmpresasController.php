@@ -4,6 +4,7 @@ namespace App\Controller;
 
 use App\Entity\SolicitudEmpresa;
 use App\Repository\SiembraRepository;
+use App\Service\NotificacionMailer;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -27,6 +28,7 @@ class ComunidadEmpresasController extends AbstractController
         SiembraRepository $siembraRepository,
         EntityManagerInterface $entityManager,
         ValidatorInterface $validator,
+        NotificacionMailer $notificacionMailer,
     ): Response {
         $errores = [];
         $enviado = false;
@@ -71,6 +73,7 @@ class ComunidadEmpresasController extends AbstractController
                 } else {
                     $entityManager->persist($solicitud);
                     $entityManager->flush();
+                    $notificacionMailer->notificarSolicitudEmpresa($solicitud);
                     $enviado = true;
                     $valores = [
                         'empresa' => '',

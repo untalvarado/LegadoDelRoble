@@ -149,6 +149,17 @@ class ConfiguracionSitioCrudController extends AbstractCrudController
             ->setRequired(false)
             ->setHelp('Ej. 573001234567 — habilita el botón de envío de comprobante por WhatsApp.')
             ->hideOnIndex();
+
+        yield FormField::addFieldset('Notificaciones por Correo Electrónico')
+            ->setHelp('Define a qué correo llegan las solicitudes de Empresas B2B y los avisos de pedidos/comprobantes. Requiere MAILER_DSN configurado en Hostinger.');
+        yield TextField::new('correoNotificaciones', 'Correo destinatario de notificaciones')
+            ->setRequired(false)
+            ->setHelp('Por defecto: info@legadodelroble.com')
+            ->hideOnIndex();
+        yield TextField::new('correoRemitente', 'Correo remitente (From)')
+            ->setRequired(false)
+            ->setHelp('Debe coincidir con la cuenta SMTP de Hostinger (ej. info@legadodelroble.com).')
+            ->hideOnIndex();
     }
 
     public function updateEntity(EntityManagerInterface $entityManager, $entityInstance): void
