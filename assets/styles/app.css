@@ -1,0 +1,34 @@
+@import "tailwindcss";
+
+@theme {
+    --color-roble-bosque: #475C1D;
+    --color-roble-bosque-oscuro: #2E3D12;
+    --color-roble-hoja: #5F7728;
+    --color-roble-brote: #9EC226;
+    --color-roble-brote-claro: #D8E89A;
+    --color-roble-corteza: #2E1A0E;
+    --color-roble-bellota: #8B5A2B;
+    --color-roble-crema: #F8F6F0;
+    --color-roble-arena: #ECE7DA;
+    --font-display: "Fraunces", Georgia, "Times New Roman", serif;
+    --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+@layer base {
+    html {
+        scroll-behavior: smooth;
+        background-color: var(--color-roble-crema);
+        color: var(--color-roble-corteza);
+        font-family: var(--font-sans);
+    }
+
+    h1, h2, h3, .font-display {
+        font-family: var(--font-display);
+    }
+}
+
+.bg-patron-hojas {
+    background-image:
+        radial-gradient(circle at 18% 20%, rgba(158, 194, 38, 0.14) 0%, transparent 45%),
+        radial-gradient(circle at 85% 80%, rgba(71, 92, 29, 0.12) 0%, transparent 48%);
+}

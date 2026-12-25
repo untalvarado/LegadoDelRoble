@@ -1,0 +1,4 @@
+{% set bloques = sitio_bloques(pagina) %}
+{% for bloque in bloques %}
+    {% include 'bloques/_bloque.html.twig' with { bloque: bloque } only %}
+{% endfor %}

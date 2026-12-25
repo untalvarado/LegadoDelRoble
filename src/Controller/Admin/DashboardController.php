@@ -1,0 +1,108 @@
+<?php
+
+namespace App\Controller\Admin;
+
+use App\Repository\AlbumGaleriaRepository;
+use App\Repository\ArticuloBlogRepository;
+use App\Repository\BloqueContenidoRepository;
+use App\Repository\ConfiguracionSitioRepository;
+use App\Repository\ElementoMenuRepository;
+use App\Repository\FotoGaleriaRepository;
+use App\Repository\SiembraRepository;
+use App\Repository\UserRepository;
+use EasyCorp\Bundle\EasyAdminBundle\Attribute\AdminDashboard;
+use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
+use EasyCorp\Bundle\EasyAdminBundle\Config\Dashboard;
+use EasyCorp\Bundle\EasyAdminBundle\Config\MenuItem;
+use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractDashboardController;
+use Symfony\Component\HttpFoundation\Response;
+
+#[AdminDashboard(routePath: '/admin', routeName: 'admin')]
+class DashboardController extends AbstractDashboardController
+{
+    public function __construct(
+        private readonly UserRepository $userRepository,
+        private readonly ConfiguracionSitioRepository $configuracionRepository,
+        private readonly ElementoMenuRepository $menuRepository,
+        private readonly BloqueContenidoRepository $bloqueRepository,
+        private readonly SiembraRepository $siembraRepository,
+        private readonly ArticuloBlogRepository $articuloRepository,
+        private readonly AlbumGaleriaRepository $albumRepository,
+        private readonly FotoGaleriaRepository $fotoRepository,
+    ) {
+    }
+
+    public function index(): Response
+    {
+        $impacto = $this->siembraRepository->obtenerResumenImpacto();
+
+        return $this->render('admin/dashboard.html.twig', [
+            'total_usuarios' => $this->userRepository->count([]),
+            'total_menu' => $this->menuRepository->count([]),
+            'total_bloques' => $this->bloqueRepository->count([]),
+            'total_articulos' => $this->articuloRepository->count([]),
+            'total_albumes' => $this->albumRepository->count([]),
+            'total_fotos' => $this->fotoRepository->count([]),
+            'impacto' => $impacto,
+        ]);
+    }
+
+    public function configureDashboard(): Dashboard
+    {
+        $config = $this->configuracionRepository->obtenerActual();
+        $logoUrl = '/' . ltrim($config->getLogoHeaderPublicPath(), '/');
+        $faviconUrl = '/' . ltrim($config->getFaviconAdminPublicPath(), '/');
+
+        return Dashboard::new()
+            ->setTitle(sprintf(
+                '<img src="%s" alt="%s" style="height: 44px; width: auto;">',
+                htmlspecialchars($logoUrl, ENT_QUOTES),
+                htmlspecialchars($config->getNombreSitio(), ENT_QUOTES),
+            ))
+            ->setFaviconPath($faviconUrl)
+            ->setLocales(['es' => 'Español'])
+            ->renderContentMaximized();
+    }
+
+    public function configureCrud(): Crud
+    {
+        return Crud::new()
+            ->overrideTemplate('layout', 'admin/layout.html.twig');
+    }
+
+    public function configureMenuItems(): iterable
+    {
+        yield MenuItem::linkToDashboard('Panel Principal', 'fa fa-home');
+
+        yield MenuItem::section('Mapa y Galería')->setPermission('ROLE_GESTOR_CAMPO');
+        yield MenuItem::linkTo(SiembraCrudController::class, 'Siembras (Mapa)', 'fa fa-seedling')
+            ->setPermission('ROLE_GESTOR_CAMPO');
+        yield MenuItem::linkTo(AlbumGaleriaCrudController::class, 'Álbumes de Galería', 'fa fa-folder-open')
+            ->setPermission('ROLE_GESTOR_CAMPO');
+        yield MenuItem::linkTo(FotoGaleriaCrudController::class, 'Fotografías', 'fa fa-images')
+            ->setPermission('ROLE_GESTOR_CAMPO');
+
+        yield MenuItem::section('Editorial y Contenidos')->setPermission('ROLE_EDITOR');
+        yield MenuItem::linkTo(ArticuloBlogCrudController::class, 'El Diario de Robleton', 'fa fa-pen-nib')
+            ->setPermission('ROLE_EDITOR');
+        yield MenuItem::linkTo(CategoriaBlogCrudController::class, 'Categorías del Blog', 'fa fa-tags')
+            ->setPermission('ROLE_EDITOR');
+        yield MenuItem::linkTo(BloqueContenidoCrudController::class, 'Bloques de Contenido', 'fa fa-cubes')
+            ->setPermission('ROLE_EDITOR');
+
+        yield MenuItem::section('Configuración y Sistema')->setPermission('ROLE_ADMIN');
+        yield MenuItem::linkTo(ConfiguracionSitioCrudController::class, 'Identidad y Redes', 'fa fa-palette')
+            ->setPermission('ROLE_ADMIN');
+        yield MenuItem::linkTo(ElementoMenuCrudController::class, 'Menú y Footer', 'fa fa-bars')
+            ->setPermission('ROLE_ADMIN');
+        yield MenuItem::linkTo(UserCrudController::class, 'Usuarios y Roles', 'fa fa-users')
+            ->setPermission('ROLE_ADMIN');
+
+        yield MenuItem::section('Sitio Público');
+        yield MenuItem::linkToRoute('Ver Portada', 'fa fa-leaf', 'app_home');
+        yield MenuItem::linkToRoute('Ver Mapa del Legado', 'fa fa-map-location-dot', 'app_mapa');
+        yield MenuItem::linkToRoute('El General Robleton', 'fa fa-shield-halved', 'app_general_robleton');
+        yield MenuItem::linkToRoute('El Diario de Robleton', 'fa fa-book-open', 'app_blog');
+        yield MenuItem::linkToRoute('Galería de Fotos', 'fa fa-images', 'app_galeria');
+    }
+}

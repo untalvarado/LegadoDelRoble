@@ -1,0 +1,359 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}El Mapa del Legado{% endblock %}
+
+{% block meta_description %}Explora El Mapa del Legado: ubicación real de cada jornada de siembra de roble andino en Boyacá, con vista satelital y fichas detalladas.{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" crossorigin="">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" crossorigin="">
+    <style>
+        .roble-pin {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 38px;
+            height: 38px;
+            border-radius: 9999px;
+            background: #475C1D;
+            color: #ffffff;
+            font-weight: 700;
+            font-size: 13px;
+            border: 3px solid #9EC226;
+            box-shadow: 0 6px 14px rgba(46, 26, 14, 0.35);
+            transition: transform 0.15s ease;
+        }
+        .roble-pin:hover {
+            transform: scale(1.12);
+            background: #2E3D12;
+        }
+        .leaflet-popup-content-wrapper {
+            border-radius: 16px;
+            padding: 0;
+            overflow: hidden;
+        }
+        .leaflet-popup-content {
+            margin: 0;
+            width: 270px !important;
+        }
+        .marker-cluster-small, .marker-cluster-medium, .marker-cluster-large {
+            background-color: rgba(158, 194, 38, 0.35);
+        }
+        .marker-cluster-small div, .marker-cluster-medium div, .marker-cluster-large div {
+            background-color: #475C1D;
+            color: #fff;
+            font-weight: 700;
+        }
+    </style>
+{% endblock %}
+
+{% block body %}
+    <section class="border-b border-roble-corteza/10 bg-patron-hojas">
+        <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+            <div class="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+                <div class="max-w-2xl">
+                    <span class="inline-flex items-center gap-2 rounded-full bg-roble-bosque/10 px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-roble-bosque">
+                        <span class="h-2 w-2 rounded-full bg-roble-brote"></span>
+                        Trazabilidad en territorio · Mapa Topográfico y Satelital
+                    </span>
+                    <h1 class="mt-4 text-3xl font-bold text-roble-corteza sm:text-5xl">El Mapa del Legado</h1>
+                    <p class="mt-3 text-base text-roble-corteza/80">
+                        Haz clic en cualquier punto del mapa para conocer la siembra y abrir su ficha completa con fotografías, videos y detalles de campo.
+                    </p>
+                </div>
+
+                <dl class="grid grid-cols-2 gap-3 sm:gap-4">
+                    <div class="rounded-2xl border border-roble-corteza/10 bg-white/90 px-5 py-3 text-center shadow-xs">
+                        <dt class="text-[11px] font-semibold uppercase tracking-wide text-roble-corteza/65">Robles sembrados</dt>
+                        <dd id="stat-robles" class="mt-0.5 font-display text-2xl font-bold text-roble-bosque sm:text-3xl">{{ resumen.totalRobles }}</dd>
+                    </div>
+                    <div class="rounded-2xl border border-roble-corteza/10 bg-white/90 px-5 py-3 text-center shadow-xs">
+                        <dt class="text-[11px] font-semibold uppercase tracking-wide text-roble-corteza/65">Jornadas</dt>
+                        <dd id="stat-jornadas" class="mt-0.5 font-display text-2xl font-bold text-roble-bosque sm:text-3xl">{{ resumen.totalJornadas }}</dd>
+                    </div>
+                </dl>
+            </div>
+
+            <div class="mt-7 grid gap-3 rounded-2xl border border-roble-corteza/10 bg-white p-4 shadow-xs sm:grid-cols-2 lg:grid-cols-12">
+                <div class="lg:col-span-5">
+                    <label for="filtro-busqueda" class="block text-xs font-semibold uppercase tracking-wide text-roble-corteza/65">Buscar lugar o finca</label>
+                    <input
+                        id="filtro-busqueda"
+                        type="search"
+                        placeholder="Ej. Tunja, Churuvita, Infiernito, Toca..."
+                        class="mt-1 w-full rounded-xl border border-roble-corteza/20 bg-roble-crema/40 px-3.5 py-2 text-sm text-roble-corteza focus:border-roble-bosque focus:bg-white focus:outline-none"
+                    >
+                </div>
+
+                <div class="lg:col-span-3">
+                    <label for="filtro-municipio" class="block text-xs font-semibold uppercase tracking-wide text-roble-corteza/65">Municipio / Zona</label>
+                    <select id="filtro-municipio" class="mt-1 w-full rounded-xl border border-roble-corteza/20 bg-roble-crema/40 px-3.5 py-2 text-sm text-roble-corteza focus:border-roble-bosque focus:bg-white focus:outline-none">
+                        <option value="">Todos los municipios</option>
+                    </select>
+                </div>
+
+                <div class="lg:col-span-2">
+                    <label for="filtro-anio" class="block text-xs font-semibold uppercase tracking-wide text-roble-corteza/65">Año</label>
+                    <select id="filtro-anio" class="mt-1 w-full rounded-xl border border-roble-corteza/20 bg-roble-crema/40 px-3.5 py-2 text-sm text-roble-corteza focus:border-roble-bosque focus:bg-white focus:outline-none">
+                        <option value="">Todos</option>
+                    </select>
+                </div>
+
+                <div class="flex items-end lg:col-span-2">
+                    <button
+                        id="btn-reset-filtros"
+                        type="button"
+                        class="w-full rounded-xl border border-roble-bosque/30 px-4 py-2 text-sm font-semibold text-roble-bosque hover:bg-roble-bosque hover:text-white transition-colors"
+                    >
+                        Ver todos
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+        <div class="grid gap-6 lg:grid-cols-12">
+            <div class="lg:col-span-8 lg:order-2">
+                <div class="overflow-hidden rounded-3xl border border-roble-corteza/15 bg-white shadow-md">
+                    <div id="mapa-legado" class="h-[460px] w-full sm:h-[580px] lg:h-[640px]" role="region" aria-label="Mapa interactivo de siembras de El Legado del Roble"></div>
+                </div>
+                <p class="mt-2.5 text-xs text-roble-corteza/65">
+                    Usa el selector de capas en la esquina superior derecha para alternar entre <strong>Mapa Topográfico</strong>, <strong>Vista Satelital</strong>, <strong>Carreteras</strong> y <strong>Relieve Andino</strong>.
+                </p>
+            </div>
+
+            <div class="lg:col-span-4 lg:order-1">
+                <div class="mb-3 flex items-center justify-between">
+                    <h2 class="text-lg font-bold text-roble-corteza">Jornadas registradas</h2>
+                    {% if is_granted('ROLE_GESTOR_CAMPO') %}
+                        <a href="{{ path('admin') }}" class="text-xs font-bold text-roble-bosque hover:underline">
+                            + Editar en Admin
+                        </a>
+                    {% endif %}
+                </div>
+                <div id="lista-siembras" class="space-y-3 lg:max-h-[610px] lg:overflow-y-auto lg:pr-1">
+                    <div class="rounded-2xl border border-roble-corteza/10 bg-white p-5 text-sm text-roble-corteza/70">
+                        Cargando jornadas de siembra...
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    {% include 'bloques/_render_pagina.html.twig' with { pagina: 'mapa' } %}
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+    <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js" crossorigin=""></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            const mapaEl = document.getElementById('mapa-legado');
+            if (!mapaEl || typeof L === 'undefined') return;
+
+            const capaTopo = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}', {
+                maxZoom: 19,
+                attribution: 'Tiles &copy; Esri'
+            });
+            const capaSatelite = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+                maxZoom: 19,
+                attribution: 'Imágenes &copy; Esri'
+            });
+            const capaCalles = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+                maxZoom: 19,
+                attribution: 'Tiles &copy; Esri'
+            });
+            const capaRelieve = L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', {
+                maxZoom: 17,
+                attribution: '&copy; OpenTopoMap (CC-BY-SA)'
+            });
+
+            const map = L.map('mapa-legado', {
+                center: [5.535, -73.367],
+                zoom: 10,
+                layers: [capaTopo]
+            });
+
+            L.control.layers({
+                'Mapa Topográfico': capaTopo,
+                'Vista Satelital': capaSatelite,
+                'Carreteras': capaCalles,
+                'Relieve Andino': capaRelieve
+            }).addTo(map);
+
+            const clusterGroup = L.markerClusterGroup({
+                showCoverageOnHover: false,
+                spiderfyOnMaxZoom: true,
+                maxClusterRadius: 40
+            });
+            map.addLayer(clusterGroup);
+
+            const resp = await fetch('{{ path('api_siembras') }}');
+            const payload = await resp.json();
+            const todas = payload.siembras || [];
+
+            const selMunicipio = document.getElementById('filtro-municipio');
+            const selAnio = document.getElementById('filtro-anio');
+            const inputBusqueda = document.getElementById('filtro-busqueda');
+            const btnReset = document.getElementById('btn-reset-filtros');
+            const listaEl = document.getElementById('lista-siembras');
+            const statRobles = document.getElementById('stat-robles');
+            const statJornadas = document.getElementById('stat-jornadas');
+
+            const municipios = [...new Set(todas.map(s => s.municipio).filter(Boolean))].sort();
+            municipios.forEach(m => {
+                const opt = document.createElement('option');
+                opt.value = m;
+                opt.textContent = m;
+                selMunicipio.appendChild(opt);
+            });
+
+            const anios = [...new Set(todas.map(s => s.anio).filter(Boolean))].sort((a, b) => b - a);
+            anios.forEach(a => {
+                const opt = document.createElement('option');
+                opt.value = String(a);
+                opt.textContent = String(a);
+                selAnio.appendChild(opt);
+            });
+
+            const esc = (str) => String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+
+            const crearPopupHtml = (s) => {
+                const imgHtml = s.imagen
+                    ? `<img src="${esc(s.imagen)}" alt="${esc(s.nombreLugar)}" style="width:100%;height:135px;object-fit:cover;display:block;">`
+                    : '';
+
+                return `
+                    <div>
+                        ${imgHtml}
+                        <div style="padding:14px;">
+                            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                                <span style="background:#ecf3d4;color:#475C1D;padding:2px 9px;border-radius:999px;font-size:11px;font-weight:700;">
+                                    ${s.numeroPlantas} ${s.numeroPlantas === 1 ? 'roble' : 'robles'}
+                                </span>
+                                <span style="font-size:11px;color:#6c5c4f;font-weight:600;">${esc(s.fechaLegible)}</span>
+                            </div>
+                            <h3 style="margin:8px 0 2px;font-size:15px;font-weight:700;color:#2E1A0E;">${esc(s.nombreLugar)}</h3>
+                            <p style="margin:0;font-size:12px;color:#6c5c4f;">${esc(s.municipio)} · ${esc(s.especiePrincipal)}</p>
+                            <div style="margin-top:12px;display:flex;flex-direction:column;gap:6px;">
+                                <a href="${esc(s.detalleUrl)}" style="display:block;text-align:center;background:#475C1D;color:#fff;padding:8px 12px;border-radius:999px;font-size:12px;font-weight:700;text-decoration:none;">
+                                    Ver detalle de la siembra &rarr;
+                                </a>
+                                <a href="${esc(s.googleMapsUrl)}" target="_blank" rel="noopener noreferrer" style="display:block;text-align:center;font-size:11px;font-weight:600;color:#5F7728;text-decoration:none;">
+                                    Cómo llegar en Google Maps
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            };
+
+            const renderizar = () => {
+                const q = inputBusqueda.value.trim().toLowerCase();
+                const mun = selMunicipio.value;
+                const anio = selAnio.value;
+
+                const filtradas = todas.filter(s => {
+                    if (mun && s.municipio !== mun) return false;
+                    if (anio && String(s.anio) !== anio) return false;
+                    if (q) {
+                        const texto = `${s.nombreLugar} ${s.municipio} ${s.especiePrincipal}`.toLowerCase();
+                        if (!texto.includes(q)) return false;
+                    }
+                    return true;
+                });
+
+                clusterGroup.clearLayers();
+                listaEl.innerHTML = '';
+
+                let sumRobles = 0;
+                const bounds = [];
+
+                filtradas.forEach(s => {
+                    sumRobles += s.numeroPlantas;
+                    bounds.push([s.lat, s.lng]);
+
+                    const icon = L.divIcon({
+                        className: '',
+                        html: `<div class="roble-pin" title="${esc(s.nombreLugar)}">${s.numeroPlantas}</div>`,
+                        iconSize: [38, 38],
+                        iconAnchor: [19, 19],
+                        popupAnchor: [0, -20]
+                    });
+
+                    const marker = L.marker([s.lat, s.lng], { icon });
+                    marker.bindPopup(crearPopupHtml(s), { maxWidth: 280 });
+                    clusterGroup.addLayer(marker);
+
+                    const card = document.createElement('div');
+                    card.className = 'rounded-2xl border border-roble-corteza/10 bg-white p-4 shadow-xs hover:border-roble-bosque hover:shadow-md transition-all';
+                    card.innerHTML = `
+                        <div class="flex items-start justify-between gap-2">
+                            <button type="button" data-focus-pin class="text-left font-display text-base font-bold text-roble-corteza leading-snug hover:text-roble-bosque">
+                                ${esc(s.nombreLugar)}
+                            </button>
+                            <span class="shrink-0 rounded-full bg-roble-bosque/10 px-2.5 py-0.5 text-xs font-bold text-roble-bosque">
+                                ${s.numeroPlantas} ${s.numeroPlantas === 1 ? 'roble' : 'robles'}
+                            </span>
+                        </div>
+                        <p class="mt-1 text-xs text-roble-corteza/70">${esc(s.municipio)} · ${esc(s.fechaLegible)}</p>
+                        <div class="mt-3 flex items-center justify-between gap-2">
+                            <button type="button" data-focus-pin class="text-xs font-semibold text-roble-corteza/75 hover:text-roble-bosque">
+                                Ubicar en el mapa
+                            </button>
+                            <a href="${esc(s.detalleUrl)}" class="text-xs font-bold text-roble-bosque hover:underline">
+                                Ver detalle &rarr;
+                            </a>
+                        </div>
+                    `;
+
+                    card.querySelectorAll('[data-focus-pin]').forEach(btn => {
+                        btn.addEventListener('click', () => {
+                            map.setView([s.lat, s.lng], 15, { animate: true });
+                            clusterGroup.zoomToShowLayer(marker, () => marker.openPopup());
+                        });
+                    });
+
+                    listaEl.appendChild(card);
+                });
+
+                if (filtradas.length === 0) {
+                    listaEl.innerHTML = `
+                        <div class="rounded-2xl border border-roble-corteza/10 bg-white p-6 text-center text-sm text-roble-corteza/70">
+                            No se encontraron jornadas con los filtros actuales.
+                        </div>
+                    `;
+                }
+
+                statRobles.textContent = String(sumRobles);
+                statJornadas.textContent = String(filtradas.length);
+
+                if (bounds.length === 1) {
+                    map.setView(bounds[0], 14);
+                } else if (bounds.length > 1) {
+                    map.fitBounds(bounds, { padding: [40, 40], maxZoom: 13 });
+                }
+            };
+
+            inputBusqueda.addEventListener('input', renderizar);
+            selMunicipio.addEventListener('change', renderizar);
+            selAnio.addEventListener('change', renderizar);
+            btnReset.addEventListener('click', () => {
+                inputBusqueda.value = '';
+                selMunicipio.value = '';
+                selAnio.value = '';
+                renderizar();
+            });
+
+            renderizar();
+        });
+    </script>
+{% endblock %}

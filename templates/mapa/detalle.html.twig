@@ -1,0 +1,179 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ siembra.nombreLugar }} — El Mapa del Legado{% endblock %}
+
+{% block meta_description %}Jornada de siembra en {{ siembra.nombreLugar }} ({{ siembra.municipio|default('Boyacá') }}): {{ siembra.numeroPlantas }} plantas de {{ siembra.especiePrincipal }}.{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+{% endblock %}
+
+{% block body %}
+    <section class="border-b border-roble-corteza/10 bg-patron-hojas">
+        <div class="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
+            <a href="{{ path('app_mapa') }}" class="inline-flex items-center gap-1.5 text-sm font-semibold text-roble-bosque hover:underline">
+                &larr; Volver a El Mapa del Legado
+            </a>
+
+            <div class="mt-5 flex flex-col justify-between gap-6 md:flex-row md:items-end">
+                <div>
+                    <span class="inline-flex items-center gap-2 rounded-full bg-roble-bosque/10 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-roble-bosque">
+                        {{ siembra.municipio|default('Boyacá') }} · {{ siembra.fechaSiembra|date('d/m/Y') }}
+                    </span>
+                    <h1 class="mt-3 text-3xl font-bold text-roble-corteza sm:text-5xl">{{ siembra.nombreLugar }}</h1>
+                    <p class="mt-2 text-base text-roble-corteza/75">
+                        Especie principal: <strong class="text-roble-corteza">{{ siembra.especiePrincipal }}</strong>
+                    </p>
+                </div>
+
+                <div class="flex items-center gap-3">
+                    <div class="rounded-2xl border border-roble-corteza/10 bg-white px-6 py-3 text-center shadow-xs">
+                        <div class="text-xs font-semibold uppercase tracking-wide text-roble-corteza/60">Plantas sembradas</div>
+                        <div class="font-display text-3xl font-bold text-roble-bosque">{{ siembra.numeroPlantas }}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
+        <div class="grid gap-8 lg:grid-cols-12">
+            {# Columna principal: Fotografía, historia y videos #}
+            <div class="space-y-8 lg:col-span-7">
+                {% if siembra.imagenPublicPath %}
+                    <div class="overflow-hidden rounded-3xl border border-roble-corteza/10 bg-white shadow-sm">
+                        <img
+                            src="{{ asset(siembra.imagenPublicPath) }}"
+                            alt="Jornada de siembra en {{ siembra.nombreLugar }}"
+                            class="max-h-[460px] w-full object-cover"
+                        >
+                    </div>
+                {% endif %}
+
+                <div class="rounded-3xl border border-roble-corteza/10 bg-white p-7 shadow-xs">
+                    <h2 class="text-2xl font-bold text-roble-corteza">Sobre esta jornada</h2>
+                    {% if siembra.descripcion %}
+                        <p class="mt-3 whitespace-pre-line text-base leading-relaxed text-roble-corteza/80">
+                            {{ siembra.descripcion }}
+                        </p>
+                    {% else %}
+                        <p class="mt-3 text-base leading-relaxed text-roble-corteza/75">
+                            En esta jornada realizada el <strong>{{ siembra.fechaSiembra|date('d/m/Y') }}</strong> en <strong>{{ siembra.nombreLugar }}</strong> se sembraron <strong>{{ siembra.numeroPlantas }} {{ siembra.numeroPlantas == 1 ? 'ejemplar' : 'ejemplares' }}</strong> de <strong>{{ siembra.especiePrincipal }}</strong> como parte de la restauración ecológica liderada por El Legado del Roble.
+                        </p>
+                    {% endif %}
+                </div>
+
+                {% if fotos_galeria|default([])|length > 0 %}
+                    <div class="rounded-3xl border border-roble-corteza/10 bg-white p-7 shadow-xs">
+                        <h2 class="text-2xl font-bold text-roble-corteza">Fotografías de esta jornada</h2>
+                        <div class="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3">
+                            {% for foto in fotos_galeria %}
+                                <a href="{{ asset(foto.archivoPublicPath) }}" target="_blank" rel="noopener noreferrer" class="group overflow-hidden rounded-2xl border border-roble-corteza/10 bg-roble-arena/40 aspect-square block">
+                                    <img
+                                        src="{{ asset(foto.archivoPublicPath) }}"
+                                        alt="{{ foto.titulo|default(siembra.nombreLugar) }}"
+                                        loading="lazy"
+                                        class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                                    >
+                                </a>
+                            {% endfor %}
+                        </div>
+                    </div>
+                {% endif %}
+
+                {% set videos = siembra.videosYoutubeLista %}
+                {% if videos|length > 0 %}
+                    <div class="rounded-3xl border border-roble-corteza/10 bg-white p-7 shadow-xs">
+                        <h2 class="text-2xl font-bold text-roble-corteza">Multimedia y Videos de Campo</h2>
+                        <div class="mt-5 grid gap-5">
+                            {% for video in videos %}
+                                {% if video.embedUrl %}
+                                    <div class="overflow-hidden rounded-2xl border border-roble-corteza/10 bg-black aspect-video">
+                                        <iframe
+                                            src="{{ video.embedUrl }}"
+                                            title="Video de la jornada {{ siembra.nombreLugar }} #{{ loop.index }}"
+                                            class="h-full w-full"
+                                            loading="lazy"
+                                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                                            allowfullscreen
+                                        ></iframe>
+                                    </div>
+                                {% else %}
+                                    <a href="{{ video.url }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 text-sm font-bold text-roble-bosque hover:underline">
+                                        Ver video {{ loop.index }} en YouTube &rarr;
+                                    </a>
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+                    </div>
+                {% endif %}
+            </div>
+
+            {# Columna lateral: Mapa de ubicación exacta y coordenadas #}
+            <aside class="space-y-6 lg:col-span-5">
+                <div class="overflow-hidden rounded-3xl border border-roble-corteza/10 bg-white shadow-sm">
+                    <div id="mapa-detalle" class="h-72 w-full"></div>
+                    <div class="p-6">
+                        <h3 class="text-lg font-bold text-roble-corteza">Ubicación georreferenciada</h3>
+                        <dl class="mt-3 space-y-2 text-sm">
+                            <div class="flex justify-between gap-2 border-b border-roble-corteza/10 pb-2">
+                                <dt class="text-roble-corteza/65">Municipio / Zona</dt>
+                                <dd class="font-semibold text-roble-corteza">{{ siembra.municipio|default('Boyacá') }}</dd>
+                            </div>
+                            <div class="flex justify-between gap-2 border-b border-roble-corteza/10 pb-2">
+                                <dt class="text-roble-corteza/65">Coordenadas GPS</dt>
+                                <dd class="font-mono text-xs font-semibold text-roble-corteza">{{ siembra.latitud }}, {{ siembra.longitud }}</dd>
+                            </div>
+                            <div class="flex justify-between gap-2">
+                                <dt class="text-roble-corteza/65">Fecha</dt>
+                                <dd class="font-semibold text-roble-corteza">{{ siembra.fechaSiembra|date('d/m/Y') }}</dd>
+                            </div>
+                        </dl>
+
+                        <a
+                            href="{{ siembra.googleMapsNavUrl }}"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="mt-5 block w-full rounded-full bg-roble-bosque px-5 py-3 text-center text-sm font-bold text-white shadow-xs hover:bg-roble-bosque-oscuro transition-colors"
+                        >
+                            Cómo llegar en Google Maps &rarr;
+                        </a>
+                    </div>
+                </div>
+            </aside>
+        </div>
+    </section>
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const el = document.getElementById('mapa-detalle');
+            if (!el || typeof L === 'undefined') return;
+
+            const lat = {{ siembra.latitudFloat }};
+            const lng = {{ siembra.longitudFloat }};
+
+            const capaTopo = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}', {
+                maxZoom: 19,
+                attribution: 'Tiles &copy; Esri'
+            });
+            const capaSat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+                maxZoom: 19,
+                attribution: 'Imágenes &copy; Esri'
+            });
+
+            const map = L.map('mapa-detalle', {
+                center: [lat, lng],
+                zoom: 14,
+                layers: [capaTopo]
+            });
+
+            L.control.layers({ 'Topográfico': capaTopo, 'Satélite': capaSat }).addTo(map);
+            L.marker([lat, lng]).addTo(map).bindPopup('{{ siembra.nombreLugar|e('js') }}').openPopup();
+        });
+    </script>
+{% endblock %}

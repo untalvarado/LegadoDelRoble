@@ -1,0 +1,119 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}El Diario de Robleton{% endblock %}
+
+{% block meta_description %}Crónicas de siembra, educación ambiental y noticias de El Legado del Roble narradas desde El Diario de Robleton.{% endblock %}
+
+{% block body %}
+    <section class="border-b border-roble-corteza/10 bg-patron-hojas">
+        <div class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+            <div class="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+                <div class="max-w-2xl">
+                    <span class="inline-flex items-center gap-2 rounded-full bg-roble-bosque/10 px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-roble-bosque">
+                        <span class="h-2 w-2 rounded-full bg-roble-brote"></span>
+                        Bitácora oficial · El Legado del Roble
+                    </span>
+                    <h1 class="mt-4 text-3xl font-bold text-roble-corteza sm:text-5xl">El Diario de Robleton</h1>
+                    <p class="mt-3 text-base text-roble-corteza/80">
+                        Historias de campo, cuidados del roble andino, educación ecológica y avances de nuestra comunidad en Boyacá.
+                    </p>
+                </div>
+
+                <form method="get" action="{{ path('app_blog') }}" class="flex w-full max-w-md gap-2">
+                    {% if categoria_activa %}
+                        <input type="hidden" name="categoria" value="{{ categoria_activa.slug }}">
+                    {% endif %}
+                    <input
+                        type="search"
+                        name="q"
+                        value="{{ busqueda }}"
+                        placeholder="Buscar artículos..."
+                        aria-label="Buscar artículos en El Diario de Robleton"
+                        class="flex-1 rounded-full border border-roble-corteza/20 bg-white px-4 py-2.5 text-sm text-roble-corteza focus:border-roble-bosque focus:outline-none"
+                    >
+                    <button type="submit" class="rounded-full bg-roble-bosque px-5 py-2.5 text-sm font-bold text-white hover:bg-roble-bosque-oscuro transition-colors">
+                        Buscar
+                    </button>
+                </form>
+            </div>
+
+            {% if categorias|length > 0 %}
+                <div class="mt-7 flex flex-wrap items-center gap-2">
+                    <a
+                        href="{{ path('app_blog') }}"
+                        class="rounded-full px-4 py-1.5 text-xs font-bold transition-colors {{ categoria_activa is null ? 'bg-roble-bosque text-white' : 'bg-white text-roble-corteza/80 border border-roble-corteza/15 hover:border-roble-bosque' }}"
+                    >
+                        Todas
+                    </a>
+                    {% for cat in categorias %}
+                        <a
+                            href="{{ path('app_blog', { categoria: cat.slug }) }}"
+                            class="rounded-full px-4 py-1.5 text-xs font-bold transition-colors {{ categoria_activa and categoria_activa.id == cat.id ? 'bg-roble-bosque text-white' : 'bg-white text-roble-corteza/80 border border-roble-corteza/15 hover:border-roble-bosque' }}"
+                        >
+                            {{ cat.nombre }}
+                        </a>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        </div>
+    </section>
+
+    <section class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+        {% if articulos|length == 0 %}
+            <div class="rounded-3xl border border-roble-corteza/10 bg-white p-10 text-center shadow-xs">
+                <h2 class="text-2xl font-bold text-roble-corteza">Aún no hay artículos con este filtro</h2>
+                <p class="mt-2 text-sm text-roble-corteza/75">Prueba viendo todas las categorías o vuelve pronto para nuevas crónicas.</p>
+                <a href="{{ path('app_blog') }}" class="mt-5 inline-flex rounded-full bg-roble-bosque px-5 py-2.5 text-sm font-bold text-white">
+                    Ver todos los artículos
+                </a>
+            </div>
+        {% else %}
+            <div class="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
+                {% for art in articulos %}
+                    <article class="flex flex-col overflow-hidden rounded-3xl border border-roble-corteza/10 bg-white shadow-xs hover:shadow-md transition-shadow {{ loop.first and art.destacado and articulos|length > 1 ? 'md:col-span-2 lg:col-span-3 lg:grid lg:grid-cols-12' : '' }}">
+                        {% if art.imagenPublicPath %}
+                            <a href="{{ path('app_blog_detalle', { slug: art.slug }) }}" class="block overflow-hidden bg-roble-arena/40 {{ loop.first and art.destacado and articulos|length > 1 ? 'lg:col-span-6 h-64 lg:h-full' : 'h-56' }}">
+                                <img
+                                    src="{{ asset(art.imagenPublicPath) }}"
+                                    alt="{{ art.titulo }}"
+                                    loading="{{ loop.first ? 'eager' : 'lazy' }}"
+                                    class="h-full w-full object-cover transition-transform duration-300 hover:scale-105"
+                                >
+                            </a>
+                        {% endif %}
+
+                        <div class="flex flex-1 flex-col justify-between p-6 sm:p-7 {{ loop.first and art.destacado and articulos|length > 1 ? 'lg:col-span-6' : '' }}">
+                            <div>
+                                <div class="flex flex-wrap items-center gap-2 text-xs">
+                                    {% if art.categoria %}
+                                        <span class="rounded-full bg-roble-brote/25 px-3 py-1 font-bold text-roble-bosque">{{ art.categoria.nombre }}</span>
+                                    {% endif %}
+                                    <span class="text-roble-corteza/60">{{ art.publicadoEn|date('d/m/Y') }} · {{ art.tiempoLecturaMinutos }} min</span>
+                                </div>
+
+                                <h2 class="mt-3 text-xl font-bold leading-snug text-roble-corteza sm:text-2xl">
+                                    <a href="{{ path('app_blog_detalle', { slug: art.slug }) }}" class="hover:text-roble-bosque transition-colors">
+                                        {{ art.titulo }}
+                                    </a>
+                                </h2>
+
+                                <p class="mt-3 text-sm leading-relaxed text-roble-corteza/75">
+                                    {{ art.extracto }}
+                                </p>
+                            </div>
+
+                            <div class="mt-6 flex items-center justify-between border-t border-roble-corteza/10 pt-4 text-xs">
+                                <span class="font-semibold text-roble-corteza/70">Por {{ art.autorNombre }}</span>
+                                <a href="{{ path('app_blog_detalle', { slug: art.slug }) }}" class="font-bold text-roble-bosque hover:underline">
+                                    Leer artículo &rarr;
+                                </a>
+                            </div>
+                        </div>
+                    </article>
+                {% endfor %}
+            </div>
+        {% endif %}
+    </section>
+
+    {% include 'bloques/_render_pagina.html.twig' with { pagina: 'blog' } %}
+{% endblock %}
