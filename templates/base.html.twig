@@ -110,22 +110,22 @@
                         <a
                             href="{{ sitio_menu_url(item) }}"
                             {% if item.abrirNuevaPestana %}target="_blank" rel="noopener noreferrer"{% endif %}
-                            class="rounded-full px-3.5 py-2 text-sm font-semibold transition-colors {{ activo ? 'bg-roble-bosque text-white' : 'text-roble-corteza/85 hover:bg-roble-arena hover:text-roble-bosque' }}"
+                            class="whitespace-nowrap rounded-full px-3 py-2 text-sm font-semibold transition-colors {{ activo ? 'bg-roble-bosque text-white' : 'text-roble-corteza/85 hover:bg-roble-arena hover:text-roble-bosque' }}"
                         >
                             {{ item.etiqueta }}
                         </a>
                     {% endfor %}
-                    {% if puede_ver_admin %}
-                        <a href="{{ path('admin') }}" class="rounded-full border border-roble-bosque/30 px-3.5 py-1.5 text-sm font-semibold text-roble-bosque hover:bg-roble-bosque hover:text-white transition-colors">
-                            Panel Admin
-                        </a>
-                    {% endif %}
                 </nav>
 
                 <div class="hidden shrink-0 items-center gap-2.5 lg:flex">
                     {% if sitio.mostrarBotonHeader and sitio.textoBotonHeader %}
-                        <a href="{{ sitio.urlBotonHeader }}" class="rounded-full bg-roble-bosque px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-roble-bosque-oscuro transition-colors">
+                        <a href="{{ sitio.urlBotonHeader }}" class="whitespace-nowrap rounded-full bg-roble-bosque px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-roble-bosque-oscuro transition-colors">
                             {{ sitio.textoBotonHeader }}
+                        </a>
+                    {% endif %}
+                    {% if puede_ver_admin %}
+                        <a href="{{ path('admin') }}" class="whitespace-nowrap rounded-full border border-roble-bosque/30 px-4 py-2 text-sm font-semibold text-roble-bosque hover:bg-roble-bosque hover:text-white transition-colors">
+                            Panel Admin
                         </a>
                     {% endif %}
                 </div>
