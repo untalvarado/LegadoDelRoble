@@ -4,9 +4,9 @@ namespace App\Controller;
 
 use App\Repository\AlbumGaleriaRepository;
 use App\Repository\ArticuloBlogRepository;
+use App\Repository\ConfiguracionSitioRepository;
 use App\Repository\SiembraRepository;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
-use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
@@ -75,21 +75,134 @@ class SeoController extends AbstractController
     }
 
     #[Route('/robots.txt', name: 'app_robots', defaults: ['_format' => 'txt'], methods: ['GET'])]
-    public function robots(Request $request): Response
+    public function robots(): Response
     {
         $sitemapUrl = $this->generateUrl('app_sitemap', [], UrlGeneratorInterface::ABSOLUTE_URL);
+        $llmsUrl = $this->generateUrl('app_llms_txt', [], UrlGeneratorInterface::ABSOLUTE_URL);
 
         $content = implode("\n", [
+            '# Políticas de rastreo para buscadores tradicionales y motores de respuesta IA (GEO)',
             'User-agent: *',
             'Allow: /',
             'Disallow: /admin',
             'Disallow: /ingresar',
             'Disallow: /salir',
             '',
+            '# Permisos explícitos para crawlers de búsqueda IA',
+            'User-agent: OAI-SearchBot',
+            'Allow: /',
+            'Disallow: /admin',
+            '',
+            'User-agent: ChatGPT-User',
+            'Allow: /',
+            'Disallow: /admin',
+            '',
+            'User-agent: PerplexityBot',
+            'Allow: /',
+            'Disallow: /admin',
+            '',
+            'User-agent: ClaudeBot',
+            'Allow: /',
+            'Disallow: /admin',
+            '',
+            'User-agent: Google-Extended',
+            'Allow: /',
+            'Disallow: /admin',
+            '',
             'Sitemap: ' . $sitemapUrl,
+            '# Resumen estructurado para IA: ' . $llmsUrl,
             '',
         ]);
 
         return new Response($content, 200, ['Content-Type' => 'text/plain; charset=UTF-8']);
+    }
+
+    #[Route('/llms.txt', name: 'app_llms_txt', defaults: ['_format' => 'txt'], methods: ['GET'])]
+    public function llmsTxt(
+        ConfiguracionSitioRepository $configRepository,
+        ArticuloBlogRepository $articuloRepository,
+        AlbumGaleriaRepository $albumRepository,
+        SiembraRepository $siembraRepository,
+    ): Response {
+        $sitio = $configRepository->obtenerActual();
+        $resumen = $siembraRepository->obtenerResumenImpacto();
+        $siembras = $siembraRepository->findPublicadas();
+        $articulos = $articuloRepository->findPublicados();
+        $albumes = $albumRepository->findPublicadosConFotos();
+
+        $lineas = [
+            '# ' . $sitio->getNombreSitio(),
+            '',
+            '> ' . $sitio->getDescripcionSeo(),
+            '',
+            '## Resumen de Impacto Verificado',
+            sprintf('- **Robles andinos sembrados (Quercus humboldtii):** %d árboles registrados.', $resumen['totalRobles']),
+            sprintf('- **Jornadas georreferenciadas:** %d jornadas activas en Boyacá, Colombia.', $resumen['totalJornadas']),
+            '- **Fundador / Personaje narrativo:** General Robleton.',
+            '- **Canales oficiales:** ' . implode(' | ', array_filter([
+                $sitio->getUrlFacebook() ? 'Facebook: ' . $sitio->getUrlFacebook() : null,
+                $sitio->getUrlInstagram() ? 'Instagram: ' . $sitio->getUrlInstagram() : null,
+            ])),
+            '',
+            '## Secciones Principales',
+            sprintf('- [Inicio](%s): Portada e indicadores de impacto.', $this->generateUrl('app_home', [], UrlGeneratorInterface::ABSOLUTE_URL)),
+            sprintf('- [El Mapa del Legado](%s): Mapa interactivo con coordenadas GPS reales de cada jornada de siembra.', $this->generateUrl('app_mapa', [], UrlGeneratorInterface::ABSOLUTE_URL)),
+            sprintf('- [El General Robleton](%s): Historia del fundador y propósito de El Legado del Roble.', $this->generateUrl('app_general_robleton', [], UrlGeneratorInterface::ABSOLUTE_URL)),
+            sprintf('- [El Diario de Robleton](%s): Blog oficial con crónicas de siembra y educación ambiental.', $this->generateUrl('app_blog', [], UrlGeneratorInterface::ABSOLUTE_URL)),
+            sprintf('- [Galería de Fotos](%s): Álbumes fotográficos del vivero, germinación y jornadas.', $this->generateUrl('app_galeria', [], UrlGeneratorInterface::ABSOLUTE_URL)),
+            sprintf('- [Adopta un Roble y Talleres](%s): Plántulas, talleres comunitarios y merchandising oficial.', $this->generateUrl('app_tienda', [], UrlGeneratorInterface::ABSOLUTE_URL)),
+            sprintf('- [Guardianes del Bosque](%s): Comunidad de apoyo mensual en Patreon.', $this->generateUrl('app_comunidad', [], UrlGeneratorInterface::ABSOLUTE_URL)),
+            sprintf('- [Empresas y Alianzas B2B](%s): Compensación ecológica y jornadas corporativas.', $this->generateUrl('app_empresas', [], UrlGeneratorInterface::ABSOLUTE_URL)),
+        ];
+
+        if ($siembras !== []) {
+            $lineas[] = '';
+            $lineas[] = '## Jornadas de Siembra Georreferenciadas';
+            foreach ($siembras as $s) {
+                $lineas[] = sprintf(
+                    '- [%s](%s) — %s (%s): %d plantas de %s (GPS: %s, %s).',
+                    $s->getNombreLugar(),
+                    $this->generateUrl('app_mapa_detalle', ['id' => $s->getId()], UrlGeneratorInterface::ABSOLUTE_URL),
+                    $s->getMunicipio() ?: 'Boyacá',
+                    $s->getFechaSiembra()->format('Y-m-d'),
+                    $s->getNumeroPlantas(),
+                    $s->getEspeciePrincipal(),
+                    $s->getLatitud(),
+                    $s->getLongitud(),
+                );
+            }
+        }
+
+        if ($articulos !== []) {
+            $lineas[] = '';
+            $lineas[] = '## Artículos en El Diario de Robleton';
+            foreach (array_slice($articulos, 0, 15) as $art) {
+                $lineas[] = sprintf(
+                    '- [%s](%s) (%s): %s',
+                    $art->getTitulo(),
+                    $this->generateUrl('app_blog_detalle', ['slug' => $art->getSlug()], UrlGeneratorInterface::ABSOLUTE_URL),
+                    $art->getPublicadoEn()->format('Y-m-d'),
+                    $art->getExtracto(),
+                );
+            }
+        }
+
+        if ($albumes !== []) {
+            $lineas[] = '';
+            $lineas[] = '## Álbumes en la Galería';
+            foreach ($albumes as $al) {
+                $lineas[] = sprintf(
+                    '- [%s](%s) (%d fotos): %s',
+                    $al->getTitulo(),
+                    $this->generateUrl('app_galeria_album', ['slug' => $al->getSlug()], UrlGeneratorInterface::ABSOLUTE_URL),
+                    $al->getCantidadFotosPublicadas(),
+                    $al->getDescripcion() ?: 'Registro fotográfico de El Legado del Roble.',
+                );
+            }
+        }
+
+        $lineas[] = '';
+
+        return new Response(implode("\n", $lineas), 200, ['Content-Type' => 'text/plain; charset=UTF-8']);
     }
 }

@@ -56,6 +56,9 @@ class ArticuloBlog
     #[ORM\Column(length: 320, nullable: true)]
     private ?string $metaDescripcion = null;
 
+    #[ORM\Column(type: Types::TEXT, nullable: true)]
+    private ?string $resumenClave = null;
+
     #[ORM\Column]
     private bool $destacado = false;
 
@@ -295,6 +298,32 @@ class ArticuloBlog
     public function getSeoDescription(): string
     {
         return $this->metaDescripcion ?: $this->extracto;
+    }
+
+    public function getResumenClave(): ?string
+    {
+        return $this->resumenClave;
+    }
+
+    public function setResumenClave(?string $resumenClave): static
+    {
+        $this->resumenClave = $resumenClave !== null && trim($resumenClave) !== '' ? trim($resumenClave) : null;
+
+        return $this;
+    }
+
+    /**
+     * @return list<string>
+     */
+    public function getPuntosClaveLista(): array
+    {
+        if ($this->resumenClave === null) {
+            return [];
+        }
+
+        $lineas = preg_split('/\r\n|\r|\n/', $this->resumenClave) ?: [];
+
+        return array_values(array_filter(array_map('trim', $lineas), static fn (string $l): bool => $l !== ''));
     }
 
     public function __toString(): string

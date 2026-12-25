@@ -178,6 +178,11 @@ class InicializarFase3Command extends Command
             ->setCategoria($catCronicas)
             ->setAutorNombre('General Robleton')
             ->setExtracto('Inauguramos la bitácora oficial de El Legado del Roble: un espacio para documentar nuestras jornadas, compartir aprendizajes del vivero y celebrar cada bosque que renace.')
+            ->setResumenClave(implode("\n", [
+                'Más de 219 robles andinos (Quercus humboldtii) sembrados en 9 jornadas georreferenciadas en Boyacá, Colombia.',
+                'Todas las siembras cuentan con trazabilidad abierta en El Mapa del Legado y registro fotográfico del vivero.',
+                'El Diario de Robleton reúne crónicas de campo, guías de cuidado y convocatorias lideradas por el General Robleton.',
+            ]))
             ->setContenido(
                 '<p>Cada roble andino (<em>Quercus humboldtii</em>) que hoy echa raíces en las montañas de Boyacá comenzó como una pequeña bellota cuidada con paciencia en nuestro vivero.</p>'
                 . '<p>En <strong>El Diario de Robleton</strong> compartiremos las historias detrás de cada jornada en campo —desde Tunja, Toca y Jenesano hasta Cómbita y Samacá—, guías de cuidado para quienes adoptan su primera plántula y noticias de nuestra comunidad.</p>'

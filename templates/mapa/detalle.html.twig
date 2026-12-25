@@ -4,6 +4,37 @@
 
 {% block meta_description %}Jornada de siembra en {{ siembra.nombreLugar }} ({{ siembra.municipio|default('Boyacá') }}): {{ siembra.numeroPlantas }} plantas de {{ siembra.especiePrincipal }}.{% endblock %}
 
+{% block og_image %}{{ siembra.imagenPublicPath|default('images/brand/og-share.jpg') }}{% endblock %}
+
+{% block structured_data %}
+    <script type="application/ld+json">
+        {{ {
+            '@context': 'https://schema.org',
+            '@graph': [
+                {
+                    '@type': 'Place',
+                    'name': siembra.nombreLugar,
+                    'description': 'Jornada de siembra de ' ~ siembra.numeroPlantas ~ ' ejemplares de ' ~ siembra.especiePrincipal ~ ' realizada el ' ~ siembra.fechaSiembra|date('Y-m-d') ~ ' en ' ~ (siembra.municipio|default('Boyacá')),
+                    'geo': {
+                        '@type': 'GeoCoordinates',
+                        'latitude': siembra.latitudFloat,
+                        'longitude': siembra.longitudFloat
+                    },
+                    'url': app.request.schemeAndHttpHost ~ app.request.pathInfo
+                },
+                {
+                    '@type': 'BreadcrumbList',
+                    'itemListElement': [
+                        { '@type': 'ListItem', 'position': 1, 'name': 'Inicio', 'item': url('app_home') },
+                        { '@type': 'ListItem', 'position': 2, 'name': 'El Mapa del Legado', 'item': url('app_mapa') },
+                        { '@type': 'ListItem', 'position': 3, 'name': siembra.nombreLugar, 'item': app.request.schemeAndHttpHost ~ app.request.pathInfo }
+                    ]
+                }
+            ]
+        }|json_encode(constant('JSON_UNESCAPED_SLASHES') b-or constant('JSON_UNESCAPED_UNICODE'))|raw }}
+    </script>
+{% endblock %}
+
 {% block stylesheets %}
     {{ parent() }}
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">

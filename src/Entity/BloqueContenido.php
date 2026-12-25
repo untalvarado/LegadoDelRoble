@@ -27,6 +27,7 @@ class BloqueContenido
     public const TIPO_CTA_BANNER = 'cta_banner';
     public const TIPO_TEXTO_IMAGEN = 'texto_imagen';
     public const TIPO_TEXTO_SIMPLE = 'texto_simple';
+    public const TIPO_FAQ = 'faq';
 
     public const TIPOS = [
         'Hero Principal (con imagen e indicadores)' => self::TIPO_HERO,
@@ -34,6 +35,7 @@ class BloqueContenido
         'Banner Destacado (Llamado a la acción)' => self::TIPO_CTA_BANNER,
         'Texto + Imagen (2 columnas)' => self::TIPO_TEXTO_IMAGEN,
         'Bloque de Texto / Editorial' => self::TIPO_TEXTO_SIMPLE,
+        'Preguntas Frecuentes (FAQ + Schema GEO)' => self::TIPO_FAQ,
     ];
 
     public const FONDOS = [

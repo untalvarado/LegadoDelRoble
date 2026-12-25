@@ -186,6 +186,21 @@ class InicializarSitioCommand extends Command
                 'botonPrincipalUrl' => '/blog',
             ],
             [
+                'codigo' => 'general_robleton_faq',
+                'pagina' => 'general_robleton',
+                'tipo' => BloqueContenido::TIPO_FAQ,
+                'estiloFondo' => 'crema',
+                'orden' => 20,
+                'etiqueta' => 'Preguntas frecuentes',
+                'titulo' => 'Todo sobre El Legado del Roble',
+                'subtitulo' => 'Respuestas claras y verificables sobre nuestra misión, el roble andino y cómo sumarte.',
+                'items' => implode("\n", [
+                    '¿Qué es El Legado del Roble? | Es una iniciativa comunitaria de reforestación en Boyacá, Colombia, enfocada en la germinación en vivero y siembra georreferenciada de roble andino (Quercus humboldtii).',
+                    '¿Quién es el General Robleton? | Es el fundador y personaje narrativo de El Legado del Roble, quien comparte crónicas, educación ecológica y avances de siembra a través de El Diario de Robleton.',
+                    '¿Cómo puedo verificar dónde se siembran los árboles? | Cada jornada registrada aparece en El Mapa del Legado con su fecha, cantidad de plantas, especie, coordenadas GPS y fotografías de campo.',
+                ]),
+            ],
+            [
                 'codigo' => 'blog_intro',
                 'pagina' => 'blog',
                 'tipo' => BloqueContenido::TIPO_CTA_BANNER,
