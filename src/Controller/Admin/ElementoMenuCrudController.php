@@ -6,6 +6,7 @@ use App\Entity\ElementoMenu;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Filters;
 use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractCrudController;
+use EasyCorp\Bundle\EasyAdminBundle\Field\AssociationField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\BooleanField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\ChoiceField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\IntegerField;
@@ -51,10 +52,13 @@ class ElementoMenuCrudController extends AbstractCrudController
                 ElementoMenu::UBICACION_FOOTER_1 => 'primary',
                 ElementoMenu::UBICACION_FOOTER_2 => 'info',
             ]);
-        yield ChoiceField::new('rutaInterna', 'Página interna')
+        yield ChoiceField::new('rutaInterna', 'Página interna fija')
             ->setChoices(ElementoMenu::RUTAS_INTERNAS)
             ->setRequired(false)
-            ->setHelp('Elige una sección del sitio, o déjalo vacío si usarás una URL externa.');
+            ->setHelp('Elige una sección fija del sitio, o déjalo vacío si eliges una página personalizada o URL externa.');
+        yield AssociationField::new('paginaPersonalizada', 'Página personalizada')
+            ->setRequired(false)
+            ->setHelp('Enlaza directamente a una página creada desde "Páginas Personalizadas".');
         yield TextField::new('urlExterna', 'URL externa / personalizada')
             ->setRequired(false)
             ->setHelp('Si se llena, tiene prioridad sobre la página interna (ej. https://patreon.com/... o /mapa).');

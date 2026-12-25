@@ -44,6 +44,10 @@ class ElementoMenu
     #[ORM\Column(length: 80, nullable: true)]
     private ?string $rutaInterna = null;
 
+    #[ORM\ManyToOne]
+    #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
+    private ?Pagina $paginaPersonalizada = null;
+
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $urlExterna = null;
 
@@ -93,6 +97,18 @@ class ElementoMenu
     public function setRutaInterna(?string $rutaInterna): static
     {
         $this->rutaInterna = $rutaInterna;
+
+        return $this;
+    }
+
+    public function getPaginaPersonalizada(): ?Pagina
+    {
+        return $this->paginaPersonalizada;
+    }
+
+    public function setPaginaPersonalizada(?Pagina $paginaPersonalizada): static
+    {
+        $this->paginaPersonalizada = $paginaPersonalizada;
 
         return $this;
     }

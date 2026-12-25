@@ -54,6 +54,10 @@ class BloqueContenido
     #[ORM\Column(length: 40)]
     private string $pagina = 'inicio';
 
+    #[ORM\ManyToOne]
+    #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
+    private ?Pagina $paginaPersonalizada = null;
+
     #[ORM\Column(length: 40)]
     private string $tipo = self::TIPO_TEXTO_SIMPLE;
 
@@ -139,6 +143,18 @@ class BloqueContenido
     public function setPagina(string $pagina): static
     {
         $this->pagina = $pagina;
+
+        return $this;
+    }
+
+    public function getPaginaPersonalizada(): ?Pagina
+    {
+        return $this->paginaPersonalizada;
+    }
+
+    public function setPaginaPersonalizada(?Pagina $paginaPersonalizada): static
+    {
+        $this->paginaPersonalizada = $paginaPersonalizada;
 
         return $this;
     }

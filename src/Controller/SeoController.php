@@ -5,6 +5,7 @@ namespace App\Controller;
 use App\Repository\AlbumGaleriaRepository;
 use App\Repository\ArticuloBlogRepository;
 use App\Repository\ConfiguracionSitioRepository;
+use App\Repository\PaginaRepository;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -16,6 +17,7 @@ class SeoController extends AbstractController
     public function sitemap(
         ArticuloBlogRepository $articuloRepository,
         AlbumGaleriaRepository $albumRepository,
+        PaginaRepository $paginaRepository,
     ): Response {
         $urls = [];
 
@@ -49,6 +51,15 @@ class SeoController extends AbstractController
             $urls[] = [
                 'loc' => $this->generateUrl('app_galeria_album', ['slug' => $album->getSlug()], UrlGeneratorInterface::ABSOLUTE_URL),
                 'lastmod' => ($album->getFechaEvento() ?? $album->getCreadoEn())->format('Y-m-d'),
+                'changefreq' => 'monthly',
+                'priority' => '0.7',
+            ];
+        }
+
+        foreach ($paginaRepository->findPublicadas() as $pag) {
+            $urls[] = [
+                'loc' => $this->generateUrl('app_pagina_dinamica', ['slug' => $pag->getSlug()], UrlGeneratorInterface::ABSOLUTE_URL),
+                'lastmod' => $pag->getActualizadaEn()->format('Y-m-d'),
                 'changefreq' => 'monthly',
                 'priority' => '0.7',
             ];
@@ -107,10 +118,12 @@ class SeoController extends AbstractController
         ConfiguracionSitioRepository $configRepository,
         ArticuloBlogRepository $articuloRepository,
         AlbumGaleriaRepository $albumRepository,
+        PaginaRepository $paginaRepository,
     ): Response {
         $sitio = $configRepository->obtenerActual();
         $articulos = $articuloRepository->findPublicados();
         $albumes = $albumRepository->findPublicadosConFotos();
+        $paginas = $paginaRepository->findPublicadas();
 
         $lineas = [
             '# ' . $sitio->getNombreSitio(),
@@ -149,6 +162,19 @@ class SeoController extends AbstractController
                     $this->generateUrl('app_galeria_album', ['slug' => $al->getSlug()], UrlGeneratorInterface::ABSOLUTE_URL),
                     $al->getCantidadFotosPublicadas(),
                     $al->getDescripcion() ?: 'Colección fotográfica.',
+                );
+            }
+        }
+
+        if ($paginas !== []) {
+            $lineas[] = '';
+            $lineas[] = '## Páginas Adicionales';
+            foreach ($paginas as $pag) {
+                $lineas[] = sprintf(
+                    '- [%s](%s): %s',
+                    $pag->getTitulo(),
+                    $this->generateUrl('app_pagina_dinamica', ['slug' => $pag->getSlug()], UrlGeneratorInterface::ABSOLUTE_URL),
+                    $pag->getSeoDescription(),
                 );
             }
         }
