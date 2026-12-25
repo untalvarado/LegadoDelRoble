@@ -28,20 +28,26 @@ class SiembraRepository extends ServiceEntityRepository
     }
 
     /**
-     * @return array{totalRobles: int, totalJornadas: int}
+     * @return array{totalRobles: int, totalJornadas: int, totalMunicipios: int}
      */
     public function obtenerResumenImpacto(): array
     {
         $siembras = $this->findPublicadas();
         $robles = 0;
+        $municipios = [];
 
         foreach ($siembras as $siembra) {
             $robles += $siembra->getNumeroPlantas();
+            $mun = trim((string) ($siembra->getMunicipio() ?? ''));
+            if ($mun !== '') {
+                $municipios[mb_strtolower($mun)] = true;
+            }
         }
 
         return [
             'totalRobles' => $robles,
             'totalJornadas' => count($siembras),
+            'totalMunicipios' => count($municipios),
         ];
     }
 

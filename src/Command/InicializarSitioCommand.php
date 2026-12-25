@@ -121,8 +121,8 @@ class InicializarSitioCommand extends Command
                 'botonSecundarioTexto' => 'Adoptar una Plántula',
                 'botonSecundarioUrl' => '/tienda',
                 'items' => implode("\n", [
-                    'Robles sembrados | 219+',
-                    'Jornadas registradas | 9',
+                    'Robles sembrados | {robles+}',
+                    'Jornadas registradas | {jornadas}',
                     'Especie protagonista | Roble Andino',
                 ]),
             ],

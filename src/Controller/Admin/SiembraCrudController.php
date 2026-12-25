@@ -11,6 +11,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Filters;
 use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractCrudController;
 use EasyCorp\Bundle\EasyAdminBundle\Field\BooleanField;
+use EasyCorp\Bundle\EasyAdminBundle\Field\ChoiceField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\DateField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\FormField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\ImageField;
@@ -18,6 +19,7 @@ use EasyCorp\Bundle\EasyAdminBundle\Field\IntegerField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\TextareaField;
 use EasyCorp\Bundle\EasyAdminBundle\Field\TextField;
 use EasyCorp\Bundle\EasyAdminBundle\Filter\BooleanFilter;
+use EasyCorp\Bundle\EasyAdminBundle\Filter\ChoiceFilter;
 use EasyCorp\Bundle\EasyAdminBundle\Filter\TextFilter;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
@@ -61,6 +63,7 @@ class SiembraCrudController extends AbstractCrudController
     public function configureFilters(Filters $filters): Filters
     {
         return $filters
+            ->add(ChoiceFilter::new('tipoPunto', 'Tipo de marcador')->setChoices(Siembra::TIPOS_PUNTO))
             ->add(TextFilter::new('municipio', 'Municipio'))
             ->add(TextFilter::new('especiePrincipal', 'Especie'))
             ->add(BooleanFilter::new('publicado', 'Publicado'));
@@ -70,6 +73,14 @@ class SiembraCrudController extends AbstractCrudController
     {
         yield FormField::addFieldset('Datos de la Jornada de Siembra');
         yield TextField::new('nombreLugar', 'Nombre del lugar / Finca / Sede');
+        yield ChoiceField::new('tipoPunto', 'Tipo de marcador en el mapa')
+            ->setChoices(Siembra::TIPOS_PUNTO)
+            ->renderAsBadges([
+                Siembra::TIPO_SEDE_PRINCIPAL => 'warning',
+                Siembra::TIPO_VIVERO_SEDE => 'info',
+                Siembra::TIPO_SIEMBRA => 'success',
+            ])
+            ->setHelp('Elige "Sede Principal" para mostrar un pin más grande y dorado siempre visible encima de los clusters.');
         yield TextField::new('municipio', 'Municipio / Zona')
             ->setRequired(false)
             ->setHelp('Ej. Tunja, Toca, Jenesano, Cómbita, Samacá.');

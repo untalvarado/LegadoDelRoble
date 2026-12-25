@@ -81,7 +81,7 @@ class BloqueContenidoCrudController extends AbstractCrudController
             ->hideOnIndex();
         yield TextareaField::new('items', 'Ítems / Tarjetas, Indicadores o Preguntas FAQ (uno por línea)')
             ->setRequired(false)
-            ->setHelp('Hero: "Etiqueta | Valor". Pilares: "Título | Descripción | /ruta | Texto enlace". FAQ (GEO): "Pregunta | Respuesta".')
+            ->setHelp('Hero: "Etiqueta | Valor" (puedes usar variables automáticas de BD: {robles}, {robles+}, {jornadas}, {municipios}, {articulos}, {fotos}). Pilares: "Título | Descripción | /ruta | Texto enlace". FAQ (GEO): "Pregunta | Respuesta".')
             ->hideOnIndex();
 
         yield FormField::addFieldset('Imagen del Bloque');

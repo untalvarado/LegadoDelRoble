@@ -355,6 +355,8 @@ class MapaController extends AbstractController
                 'anio' => (int) $siembra->getFechaSiembra()->format('Y'),
                 'numeroPlantas' => $siembra->getNumeroPlantas(),
                 'especiePrincipal' => $siembra->getEspeciePrincipal(),
+                'tipoPunto' => $siembra->getTipoPunto(),
+                'tipoPuntoEtiqueta' => $siembra->getTipoPuntoEtiqueta(),
                 'reportadoPor' => $siembra->getReportadoPorNombre(),
                 'lat' => $siembra->getLatitudFloat(),
                 'lng' => $siembra->getLongitudFloat(),

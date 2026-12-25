@@ -1,0 +1,34 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Acceso restringido (403){% endblock %}
+{% block meta_robots %}noindex, nofollow{% endblock %}
+
+{% block body %}
+    <section class="bg-patron-hojas">
+        <div class="mx-auto max-w-3xl px-4 py-20 text-center sm:px-6 lg:px-8">
+            <span class="inline-flex items-center gap-2 rounded-full bg-amber-100 px-4 py-1.5 text-xs font-bold uppercase tracking-widest text-amber-900">
+                Error 403 · Acceso restringido
+            </span>
+            <h1 class="mt-6 font-display text-4xl font-bold text-roble-corteza sm:text-5xl">
+                No tienes permisos para acceder aquí
+            </h1>
+            <p class="mx-auto mt-4 max-w-xl text-base leading-relaxed text-roble-corteza/75">
+                Esta sección está reservada para el equipo autorizado de El Legado del Roble. Si crees que deberías tener acceso, inicia sesión con tu cuenta o contáctanos.
+            </p>
+
+            <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
+                <a href="{{ path('app_home') }}" class="rounded-full bg-roble-bosque px-6 py-3 text-sm font-bold text-white shadow-sm hover:bg-roble-bosque-oscuro transition-colors">
+                    Ir al inicio &rarr;
+                </a>
+                {% if not app.user %}
+                    <a href="{{ path('app_login') }}" class="rounded-full border border-roble-bosque/30 bg-white px-6 py-3 text-sm font-bold text-roble-bosque hover:bg-roble-bosque hover:text-white transition-colors">
+                        Iniciar sesión
+                    </a>
+                {% endif %}
+                <a href="{{ path('app_contacto') }}" class="rounded-full border border-roble-corteza/15 bg-white px-6 py-3 text-sm font-semibold text-roble-corteza hover:border-roble-bosque hover:text-roble-bosque transition-colors">
+                    Contacto
+                </a>
+            </div>
+        </div>
+    </section>
+{% endblock %}

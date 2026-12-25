@@ -29,6 +29,50 @@
             transform: scale(1.12);
             background: #2E3D12;
         }
+        .roble-pin-sede {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 54px;
+            height: 54px;
+            border-radius: 9999px;
+            background: linear-gradient(135deg, #D99B26 0%, #9E6814 100%);
+            color: #ffffff;
+            font-weight: 800;
+            font-size: 13px;
+            line-height: 1;
+            border: 4px solid #2E3D12;
+            box-shadow: 0 0 0 5px rgba(217, 155, 38, 0.35), 0 8px 18px rgba(46, 26, 14, 0.45);
+            transition: transform 0.15s ease;
+        }
+        .roble-pin-sede:hover {
+            transform: scale(1.12);
+        }
+        .roble-pin-sede-star {
+            font-size: 13px;
+            line-height: 1;
+            margin-bottom: 1px;
+        }
+        .roble-pin-vivero {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 44px;
+            height: 44px;
+            border-radius: 9999px;
+            background: #7A4B24;
+            color: #ffffff;
+            font-weight: 700;
+            font-size: 13px;
+            border: 3px solid #E2B354;
+            box-shadow: 0 6px 14px rgba(46, 26, 14, 0.38);
+            transition: transform 0.15s ease;
+        }
+        .roble-pin-vivero:hover {
+            transform: scale(1.12);
+        }
         .leaflet-popup-content-wrapper {
             border-radius: 16px;
             padding: 0;
@@ -129,9 +173,23 @@
                 <div class="overflow-hidden rounded-3xl border border-roble-corteza/15 bg-white shadow-md">
                     <div id="mapa-legado" class="h-[460px] w-full sm:h-[580px] lg:h-[640px]" role="region" aria-label="Mapa interactivo de siembras de El Legado del Roble"></div>
                 </div>
-                <p class="mt-2.5 text-xs text-roble-corteza/65">
-                    Usa el selector de capas en la esquina superior derecha para alternar entre <strong>Mapa Topográfico</strong>, <strong>Vista Satelital</strong>, <strong>Carreteras</strong> y <strong>Relieve Andino</strong>.
-                </p>
+                <div class="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-roble-corteza/10 bg-white px-4 py-2.5 text-xs text-roble-corteza/75">
+                    <div class="flex flex-wrap items-center gap-4">
+                        <span class="inline-flex items-center gap-2 font-semibold text-roble-corteza">
+                            <span class="inline-block h-4 w-4 rounded-full border-2 border-roble-bosque-oscuro bg-amber-500 shadow-xs"></span>
+                            Sede Principal · El Legado del Roble
+                        </span>
+                        <span class="inline-flex items-center gap-2">
+                            <span class="inline-block h-3.5 w-3.5 rounded-full border-2 border-amber-400 bg-amber-900"></span>
+                            Vivero / Sede Aliada
+                        </span>
+                        <span class="inline-flex items-center gap-2">
+                            <span class="inline-block h-3.5 w-3.5 rounded-full border-2 border-roble-brote bg-roble-bosque"></span>
+                            Jornada de siembra
+                        </span>
+                    </div>
+                    <span class="text-[11px] text-roble-corteza/60">Usa el selector de capas para vista satelital o topográfica.</span>
+                </div>
             </div>
 
             <div class="lg:col-span-4 lg:order-1">
@@ -201,6 +259,9 @@
             });
             map.addLayer(clusterGroup);
 
+            // Capa separada para la Sede Principal (siempre visible y nunca oculta dentro de un cluster)
+            const sedesLayer = L.layerGroup().addTo(map);
+
             const resp = await fetch('{{ path('api_siembras') }}');
             const payload = await resp.json();
             const todas = payload.siembras || [];
@@ -240,10 +301,17 @@
                     ? `<img src="${esc(s.imagen)}" alt="${esc(s.nombreLugar)}" style="width:100%;height:135px;object-fit:cover;display:block;">`
                     : '';
 
+                const badgeTipo = s.tipoPunto === 'sede_principal'
+                    ? `<div style="margin-bottom:6px;"><span style="display:inline-block;background:#fef3c7;color:#92400e;border:1px solid #f59e0b;padding:2px 9px;border-radius:999px;font-size:11px;font-weight:800;">★ Sede Oficial · El Legado del Roble</span></div>`
+                    : (s.tipoPunto === 'vivero_sede'
+                        ? `<div style="margin-bottom:6px;"><span style="display:inline-block;background:#f5ebe0;color:#7A4B24;padding:2px 9px;border-radius:999px;font-size:11px;font-weight:700;">Vivero / Sede Aliada</span></div>`
+                        : '');
+
                 return `
                     <div>
                         ${imgHtml}
                         <div style="padding:14px;">
+                            ${badgeTipo}
                             <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
                                 <span style="background:#ecf3d4;color:#475C1D;padding:2px 9px;border-radius:999px;font-size:11px;font-weight:700;">
                                     ${s.numeroPlantas} ${s.numeroPlantas === 1 ? 'roble' : 'robles'}
@@ -282,6 +350,7 @@
                 });
 
                 clusterGroup.clearLayers();
+                sedesLayer.clearLayers();
                 listaEl.innerHTML = '';
 
                 let sumRobles = 0;
@@ -291,21 +360,52 @@
                     sumRobles += s.numeroPlantas;
                     bounds.push([s.lat, s.lng]);
 
-                    const icon = L.divIcon({
-                        className: '',
-                        html: `<div class="roble-pin" title="${esc(s.nombreLugar)}">${s.numeroPlantas}</div>`,
-                        iconSize: [38, 38],
-                        iconAnchor: [19, 19],
-                        popupAnchor: [0, -20]
-                    });
+                    const esSedePrincipal = s.tipoPunto === 'sede_principal';
+                    const esVivero = s.tipoPunto === 'vivero_sede';
 
-                    const marker = L.marker([s.lat, s.lng], { icon });
+                    const icon = esSedePrincipal
+                        ? L.divIcon({
+                            className: '',
+                            html: `<div class="roble-pin-sede" title="Sede Principal: ${esc(s.nombreLugar)}"><span class="roble-pin-sede-star">★</span><span>${s.numeroPlantas}</span></div>`,
+                            iconSize: [54, 54],
+                            iconAnchor: [27, 27],
+                            popupAnchor: [0, -28]
+                        })
+                        : (esVivero
+                            ? L.divIcon({
+                                className: '',
+                                html: `<div class="roble-pin-vivero" title="${esc(s.nombreLugar)}">${s.numeroPlantas}</div>`,
+                                iconSize: [44, 44],
+                                iconAnchor: [22, 22],
+                                popupAnchor: [0, -23]
+                            })
+                            : L.divIcon({
+                                className: '',
+                                html: `<div class="roble-pin" title="${esc(s.nombreLugar)}">${s.numeroPlantas}</div>`,
+                                iconSize: [38, 38],
+                                iconAnchor: [19, 19],
+                                popupAnchor: [0, -20]
+                            }));
+
+                    const marker = L.marker([s.lat, s.lng], {
+                        icon,
+                        zIndexOffset: esSedePrincipal ? 1000 : (esVivero ? 500 : 0)
+                    });
                     marker.bindPopup(crearPopupHtml(s), { maxWidth: 280 });
-                    clusterGroup.addLayer(marker);
+
+                    if (esSedePrincipal) {
+                        sedesLayer.addLayer(marker);
+                    } else {
+                        clusterGroup.addLayer(marker);
+                    }
 
                     const card = document.createElement('div');
-                    card.className = 'rounded-2xl border border-roble-corteza/10 bg-white p-4 shadow-xs hover:border-roble-bosque hover:shadow-md transition-all';
+                    card.className = esSedePrincipal
+                        ? 'rounded-2xl border-2 border-amber-400/70 bg-amber-50/40 p-4 shadow-xs hover:border-amber-500 hover:shadow-md transition-all'
+                        : 'rounded-2xl border border-roble-corteza/10 bg-white p-4 shadow-xs hover:border-roble-bosque hover:shadow-md transition-all';
                     card.innerHTML = `
+                        ${esSedePrincipal ? '<span class="mb-1.5 inline-block rounded-full bg-amber-100 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-amber-900">★ Sede Principal</span>' : ''}
+                        ${esVivero ? '<span class="mb-1.5 inline-block rounded-full bg-roble-arena px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-roble-corteza">Vivero / Sede Aliada</span>' : ''}
                         <div class="flex items-start justify-between gap-2">
                             <button type="button" data-focus-pin class="text-left font-display text-base font-bold text-roble-corteza leading-snug hover:text-roble-bosque">
                                 ${esc(s.nombreLugar)}
@@ -328,7 +428,11 @@
                     card.querySelectorAll('[data-focus-pin]').forEach(btn => {
                         btn.addEventListener('click', () => {
                             map.setView([s.lat, s.lng], 15, { animate: true });
-                            clusterGroup.zoomToShowLayer(marker, () => marker.openPopup());
+                            if (esSedePrincipal) {
+                                marker.openPopup();
+                            } else {
+                                clusterGroup.zoomToShowLayer(marker, () => marker.openPopup());
+                            }
                         });
                     });
 

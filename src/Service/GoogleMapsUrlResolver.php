@@ -18,7 +18,7 @@ class GoogleMapsUrlResolver
      */
     public function resolve(string $input): ?array
     {
-        $input = trim($input);
+        $input = $this->normalizarSignos(trim($input));
         if ($input === '') {
             return null;
         }
@@ -32,8 +32,8 @@ class GoogleMapsUrlResolver
             }
         }
 
-        // 2. Intentar extraer directo si ya es URL larga de Google Maps
-        $direct = $this->extractFromString($input);
+        // 2. Intentar extraer directo si ya es URL larga (incluso dentro de continue=/q=/url=)
+        $direct = $this->extractFromUrlOrParams($input);
         if ($direct !== null) {
             return [...$direct, 'resolved_url' => $input];
         }
@@ -42,7 +42,7 @@ class GoogleMapsUrlResolver
         if (preg_match('#^https?://#i', $input)) {
             $currentUrl = $input;
 
-            for ($hop = 0; $hop < 6; ++$hop) {
+            for ($hop = 0; $hop < 8; ++$hop) {
                 try {
                     $response = $this->httpClient->request('GET', $currentUrl, [
                         'max_redirects' => 0,
@@ -59,16 +59,28 @@ class GoogleMapsUrlResolver
 
                     if ($status >= 300 && $status < 400 && $location !== null) {
                         $nextUrl = $this->resolveRelativeUrl($currentUrl, $location);
-                        $fromLoc = $this->extractFromString($nextUrl);
+                        $fromLoc = $this->extractFromUrlOrParams($nextUrl);
                         if ($fromLoc !== null) {
                             return [...$fromLoc, 'resolved_url' => $nextUrl];
                         }
+
+                        // Si Google redirige a consent.google.com/m?continue=..., saltar directo al destino real
+                        $continueUrl = $this->extraerParametroDestino($nextUrl);
+                        if ($continueUrl !== null && $continueUrl !== $nextUrl) {
+                            $fromContinue = $this->extractFromUrlOrParams($continueUrl);
+                            if ($fromContinue !== null) {
+                                return [...$fromContinue, 'resolved_url' => $continueUrl];
+                            }
+                            $currentUrl = $continueUrl;
+                            continue;
+                        }
+
                         $currentUrl = $nextUrl;
                         continue;
                     }
 
-                    // Sin más redirecciones: revisar URL actual y luego HTML
-                    $fromUrl = $this->extractFromString($currentUrl);
+                    // Sin más redirecciones: revisar URL actual y luego metadatos confiables del HTML
+                    $fromUrl = $this->extractFromUrlOrParams($currentUrl);
                     if ($fromUrl !== null) {
                         return [...$fromUrl, 'resolved_url' => $currentUrl];
                     }
@@ -87,6 +99,59 @@ class GoogleMapsUrlResolver
         }
 
         return null;
+    }
+
+    private function normalizarSignos(string $text): string
+    {
+        // Convertir signo menos Unicode (U+2212 / U+2013) a guión ASCII estándar
+        return str_replace(["\u{2212}", "\u{2013}", '−'], '-', $text);
+    }
+
+    private function multiDecode(string $text): string
+    {
+        $decoded = $text;
+        for ($i = 0; $i < 3; ++$i) {
+            $next = urldecode($decoded);
+            if ($next === $decoded) {
+                break;
+            }
+            $decoded = $next;
+        }
+
+        return $this->normalizarSignos($decoded);
+    }
+
+    private function extraerParametroDestino(string $url): ?string
+    {
+        $query = parse_url($url, PHP_URL_QUERY);
+        if (!is_string($query) || $query === '') {
+            return null;
+        }
+
+        parse_str($query, $params);
+        foreach (['continue', 'url', 'q', 'link'] as $key) {
+            if (!empty($params[$key]) && is_string($params[$key]) && preg_match('#^https?://#i', $params[$key])) {
+                return $params[$key];
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * @return array{lat: float, lng: float}|null
+     */
+    private function extractFromUrlOrParams(string $url): ?array
+    {
+        $nested = $this->extraerParametroDestino($url);
+        if ($nested !== null && $nested !== $url) {
+            $fromNested = $this->extractFromString($nested);
+            if ($fromNested !== null) {
+                return $fromNested;
+            }
+        }
+
+        return $this->extractFromString($url);
     }
 
     private function resolveRelativeUrl(string $baseUrl, string $location): string
@@ -111,7 +176,7 @@ class GoogleMapsUrlResolver
      */
     private function extractFromString(string $text): ?array
     {
-        $decoded = urldecode($text);
+        $decoded = $this->multiDecode($text);
 
         // Prioridad 1: pin exacto !3dLAT!4dLNG (más preciso que el centro @lat,lng de la cámara)
         if (preg_match('/!3d(-?\d{1,2}\.\d+)!4d(-?\d{1,3}\.\d+)/', $decoded, $m)) {
@@ -124,7 +189,7 @@ class GoogleMapsUrlResolver
 
         // Prioridad 2: ?q=LAT,LNG, /place/LAT,LNG, /search/LAT,LNG o @LAT,LNG
         $patterns = [
-            '/[?&](?:q|ll|query|center)=(-?\d{1,2}\.\d+)[,\s\+]+(-?\d{1,3}\.\d+)/',
+            '/[?&](?:q|ll|query)=(-?\d{1,2}\.\d+)[,\s\+]+(-?\d{1,3}\.\d+)/',
             '#/place/(-?\d{1,2}\.\d+)[,\s\+]+(-?\d{1,3}\.\d+)#',
             '#/search/(-?\d{1,2}\.\d+)[,\s\+]+(-?\d{1,3}\.\d+)#',
             '/@(-?\d{1,2}\.\d+),(-?\d{1,3}\.\d+)/',
@@ -159,16 +224,51 @@ class GoogleMapsUrlResolver
     }
 
     /**
+     * Extrae únicamente coordenadas explícitas del destino en el HTML (canonical, og:url, markers, !3d!4d).
+     * NO usa "center=" genérico porque Google rellena center= con la geolocalización IP del servidor (ej. EE. UU. en Hostinger).
+     *
      * @return array{lat: float, lng: float}|null
      */
     private function extractFromHtml(string $html): ?array
     {
-        $fromDirect = $this->extractFromString($html);
-        if ($fromDirect !== null) {
-            return $fromDirect;
+        // 1. Meta canonical / og:url / refresh con la URL real del lugar
+        $metaPatterns = [
+            '/<link[^>]+rel=["\']canonical["\'][^>]+href=["\']([^"\']+)["\']/i',
+            '/<meta[^>]+property=["\']og:url["\'][^>]+content=["\']([^"\']+)["\']/i',
+            '/<meta[^>]+http-equiv=["\']refresh["\'][^>]+content=["\'][^"\']*url=([^"\']+)["\']/i',
+        ];
+
+        foreach ($metaPatterns as $pattern) {
+            if (preg_match($pattern, $html, $m)) {
+                $candidateUrl = html_entity_decode($m[1], ENT_QUOTES | ENT_HTML5, 'UTF-8');
+                $coords = $this->extractFromUrlOrParams($candidateUrl);
+                if ($coords !== null) {
+                    return $coords;
+                }
+            }
         }
 
-        if (preg_match('/center=(-?\d{1,2}\.\d+)(?:%2C|,)(-?\d{1,3}\.\d+)/i', $html, $m)) {
+        // 2. Pin exacto !3dLAT!4dLNG dentro del payload del lugar
+        $decoded = $this->multiDecode(html_entity_decode($html, ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+        if (preg_match('/!3d(-?\d{1,2}\.\d+)!4d(-?\d{1,3}\.\d+)/', $decoded, $m)) {
+            $lat = (float) $m[1];
+            $lng = (float) $m[2];
+            if ($this->isValidCoord($lat, $lng)) {
+                return ['lat' => round($lat, 7), 'lng' => round($lng, 7)];
+            }
+        }
+
+        // 3. Parámetro markers=LAT,LNG de staticmap (marca el pin real, no la cámara/IP)
+        if (preg_match('/markers=(?:[^&"\']*%7C|\|)*(-?\d{1,2}\.\d+)(?:%2C|,)(-?\d{1,3}\.\d+)/i', $decoded, $m)) {
+            $lat = (float) $m[1];
+            $lng = (float) $m[2];
+            if ($this->isValidCoord($lat, $lng)) {
+                return ['lat' => round($lat, 7), 'lng' => round($lng, 7)];
+            }
+        }
+
+        // 4. URLs explícitas /maps/search/LAT,LNG o /maps/place/LAT,LNG dentro del HTML
+        if (preg_match('#maps/(?:search|place)/(-?\d{1,2}\.\d+)[,\s\+]+(-?\d{1,3}\.\d+)#', $decoded, $m)) {
             $lat = (float) $m[1];
             $lng = (float) $m[2];
             if ($this->isValidCoord($lat, $lng)) {

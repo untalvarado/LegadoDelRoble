@@ -21,18 +21,18 @@
                 {% endif %}
 
                 <h1 class="mt-6 text-4xl font-bold leading-tight tracking-tight sm:text-5xl lg:text-6xl">
-                    {{ bloque.titulo }}
+                    {{ bloque.titulo|sitio_metricas }}
                 </h1>
 
                 {% if bloque.subtitulo %}
                     <p class="mt-6 max-w-2xl text-lg leading-relaxed {{ es_oscuro ? 'text-roble-crema/85' : 'text-roble-corteza/80' }}">
-                        {{ bloque.subtitulo }}
+                        {{ bloque.subtitulo|sitio_metricas }}
                     </p>
                 {% endif %}
 
                 {% if bloque.contenido %}
                     <div class="mt-4 max-w-2xl space-y-3 text-base leading-relaxed {{ es_oscuro ? 'text-roble-crema/85' : 'text-roble-corteza/80' }}">
-                        {{ bloque.contenido|raw }}
+                        {{ bloque.contenido|sitio_metricas|raw }}
                     </div>
                 {% endif %}
 
@@ -57,7 +57,7 @@
                         {% for item in items %}
                             <div class="rounded-2xl border {{ es_oscuro ? 'border-white/15 bg-white/10' : 'border-roble-corteza/10 bg-white/85' }} p-4 shadow-xs">
                                 <dt class="text-xs font-semibold uppercase tracking-wide {{ es_oscuro ? 'text-roble-crema/75' : 'text-roble-corteza/65' }}">{{ item.titulo }}</dt>
-                                <dd class="mt-1 font-display text-2xl font-bold sm:text-3xl {{ es_oscuro ? 'text-roble-brote-claro' : 'text-roble-bosque' }}">{{ item.texto }}</dd>
+                                <dd class="mt-1 font-display text-2xl font-bold sm:text-3xl {{ es_oscuro ? 'text-roble-brote-claro' : 'text-roble-bosque' }}">{{ sitio_valor_indicador(item.titulo, item.texto) }}</dd>
                             </div>
                         {% endfor %}
                     </dl>

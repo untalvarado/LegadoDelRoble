@@ -11,6 +11,16 @@ use Symfony\Component\Validator\Constraints as Assert;
 #[ORM\Table(name: 'siembras')]
 class Siembra
 {
+    public const TIPO_SIEMBRA = 'siembra';
+    public const TIPO_SEDE_PRINCIPAL = 'sede_principal';
+    public const TIPO_VIVERO_SEDE = 'vivero_sede';
+
+    public const TIPOS_PUNTO = [
+        'Jornada / Siembra comunitaria' => self::TIPO_SIEMBRA,
+        'Sede Principal — El Legado del Roble' => self::TIPO_SEDE_PRINCIPAL,
+        'Vivero / Sede Aliada' => self::TIPO_VIVERO_SEDE,
+    ];
+
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
@@ -66,6 +76,9 @@ class Siembra
 
     #[ORM\Column(length: 40, nullable: true)]
     private ?string $codigoDescuentoEnviado = null;
+
+    #[ORM\Column(length: 30, options: ['default' => 'siembra'])]
+    private string $tipoPunto = self::TIPO_SIEMBRA;
 
     #[ORM\Column]
     private bool $publicado = true;
@@ -329,6 +342,29 @@ class Siembra
             : null;
 
         return $this;
+    }
+
+    public function getTipoPunto(): string
+    {
+        return $this->tipoPunto;
+    }
+
+    public function setTipoPunto(string $tipoPunto): static
+    {
+        $this->tipoPunto = in_array($tipoPunto, array_values(self::TIPOS_PUNTO), true)
+            ? $tipoPunto
+            : self::TIPO_SIEMBRA;
+
+        return $this;
+    }
+
+    public function getTipoPuntoEtiqueta(): string
+    {
+        return match ($this->tipoPunto) {
+            self::TIPO_SEDE_PRINCIPAL => 'Sede Principal — El Legado del Roble',
+            self::TIPO_VIVERO_SEDE => 'Vivero / Sede Aliada',
+            default => 'Jornada de siembra',
+        };
     }
 
     public function isPublicado(): bool
