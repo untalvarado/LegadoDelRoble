@@ -1,0 +1,125 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Pedir {{ producto.nombre }}{% endblock %}
+
+{% block body %}
+    <section class="mx-auto max-w-5xl px-4 py-10 sm:px-6 lg:py-14">
+        <a href="{{ path('app_tienda') }}" class="inline-flex items-center gap-1.5 text-sm font-semibold text-roble-bosque hover:underline">
+            &larr; Volver al Catálogo
+        </a>
+
+        <div class="mt-6 grid gap-8 lg:grid-cols-12">
+            {# Resumen del producto #}
+            <div class="lg:col-span-5">
+                <div class="overflow-hidden rounded-3xl border border-roble-corteza/10 bg-white shadow-xs">
+                    {% if producto.imagenPublicPath %}
+                        <img src="{{ asset(producto.imagenPublicPath) }}" alt="{{ producto.nombre }}" class="h-60 w-full object-cover">
+                    {% endif %}
+                    <div class="p-6">
+                        <span class="rounded-full bg-roble-brote/25 px-3 py-1 text-xs font-bold text-roble-bosque">
+                            {{ producto.tipo == 'taller' ? 'Taller / Cupo' : 'Plántula de Roble Andino' }}
+                        </span>
+                        <h1 class="mt-3 text-2xl font-bold text-roble-corteza">{{ producto.nombre }}</h1>
+                        <p class="mt-2 font-display text-2xl font-bold text-roble-bosque">{{ producto.precioFormateado }}</p>
+                        <p class="mt-3 text-sm leading-relaxed text-roble-corteza/80 whitespace-pre-line">
+                            {{ producto.descripcion|default(producto.descripcionCorta) }}
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            {# Formulario de pedido sencillo #}
+            <div class="lg:col-span-7">
+                <div class="rounded-3xl border border-roble-corteza/10 bg-white p-7 sm:p-8 shadow-sm">
+                    <h2 class="text-2xl font-bold text-roble-corteza">Completa tu reserva o pedido</h2>
+                    <p class="mt-1 text-sm text-roble-corteza/70">
+                        Al confirmar recibirás tu código de referencia y los datos para transferir por <strong>Nequi, Bre-B o Daviplata</strong>.
+                    </p>
+
+                    {% if errores|length > 0 %}
+                        <div role="alert" class="mt-5 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">
+                            <ul class="list-disc pl-5 space-y-1">
+                                {% for err in errores %}
+                                    <li>{{ err }}</li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                    {% endif %}
+
+                    <form method="post" class="mt-6 space-y-5">
+                        <div class="grid gap-4 sm:grid-cols-2">
+                            <div>
+                                <label for="cantidad" class="block text-sm font-semibold text-roble-corteza">Cantidad</label>
+                                <input id="cantidad" name="cantidad" type="number" min="1" max="200" value="{{ valores.cantidad }}" required class="mt-1.5 w-full rounded-xl border border-roble-corteza/20 bg-roble-crema/40 px-4 py-2.5 text-sm focus:border-roble-bosque focus:bg-white focus:outline-none">
+                            </div>
+                            <div class="flex flex-col justify-end rounded-xl bg-roble-arena/70 px-4 py-2.5">
+                                <span class="text-xs font-semibold uppercase tracking-wide text-roble-corteza/65">Total estimado</span>
+                                <span id="total-estimado" data-precio="{{ producto.precioCop|default(0) }}" class="font-display text-xl font-bold text-roble-bosque">{{ producto.precioFormateado }}</span>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label for="nombre" class="block text-sm font-semibold text-roble-corteza">Nombre completo *</label>
+                            <input id="nombre" name="nombre" type="text" required value="{{ valores.nombre }}" autocomplete="name" class="mt-1.5 w-full rounded-xl border border-roble-corteza/20 bg-roble-crema/40 px-4 py-2.5 text-sm focus:border-roble-bosque focus:bg-white focus:outline-none">
+                        </div>
+
+                        <div class="grid gap-4 sm:grid-cols-2">
+                            <div>
+                                <label for="email" class="block text-sm font-semibold text-roble-corteza">Correo electrónico *</label>
+                                <input id="email" name="email" type="email" required value="{{ valores.email }}" autocomplete="email" class="mt-1.5 w-full rounded-xl border border-roble-corteza/20 bg-roble-crema/40 px-4 py-2.5 text-sm focus:border-roble-bosque focus:bg-white focus:outline-none">
+                            </div>
+                            <div>
+                                <label for="whatsapp" class="block text-sm font-semibold text-roble-corteza">WhatsApp / Celular *</label>
+                                <input id="whatsapp" name="whatsapp" type="tel" required value="{{ valores.whatsapp }}" placeholder="300 123 4567" autocomplete="tel" class="mt-1.5 w-full rounded-xl border border-roble-corteza/20 bg-roble-crema/40 px-4 py-2.5 text-sm focus:border-roble-bosque focus:bg-white focus:outline-none">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label for="ciudad" class="block text-sm font-semibold text-roble-corteza">Ciudad / Municipio (para entrega o siembra)</label>
+                            <input id="ciudad" name="ciudad" type="text" value="{{ valores.ciudad }}" placeholder="Ej. Tunja, Duitama, Bogotá..." class="mt-1.5 w-full rounded-xl border border-roble-corteza/20 bg-roble-crema/40 px-4 py-2.5 text-sm focus:border-roble-bosque focus:bg-white focus:outline-none">
+                        </div>
+
+                        <fieldset>
+                            <legend class="block text-sm font-semibold text-roble-corteza">Método de pago preferido *</legend>
+                            <div class="mt-2 grid gap-3 sm:grid-cols-3">
+                                {% for valor, titulo in { 'nequi': 'Nequi', 'bre_b': 'Llave Bre-B', 'daviplata': 'Daviplata' } %}
+                                    <label class="flex cursor-pointer items-center gap-2.5 rounded-xl border border-roble-corteza/20 bg-roble-crema/40 px-4 py-3 text-sm font-semibold has-[:checked]:border-roble-bosque has-[:checked]:bg-roble-brote/15">
+                                        <input type="radio" name="metodo_pago" value="{{ valor }}" {{ valores.metodo_pago == valor ? 'checked' : '' }} class="accent-roble-bosque">
+                                        <span>{{ titulo }}</span>
+                                    </label>
+                                {% endfor %}
+                            </div>
+                        </fieldset>
+
+                        <div>
+                            <label for="notas" class="block text-sm font-semibold text-roble-corteza">Notas adicionales (opcional)</label>
+                            <textarea id="notas" name="notas" rows="3" placeholder="Ej. ¿Deseas recoger en vivero o apadrinar siembra en jornada?" class="mt-1.5 w-full rounded-xl border border-roble-corteza/20 bg-roble-crema/40 px-4 py-2.5 text-sm focus:border-roble-bosque focus:bg-white focus:outline-none">{{ valores.notas }}</textarea>
+                        </div>
+
+                        <input type="hidden" name="_token" value="{{ csrf_token('crear_pedido_' ~ producto.id) }}">
+
+                        <button type="submit" class="w-full rounded-full bg-roble-bosque px-6 py-3.5 text-sm font-bold text-white shadow-sm hover:bg-roble-bosque-oscuro transition-colors">
+                            Generar orden y ver instrucciones de pago &rarr;
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const cant = document.getElementById('cantidad');
+            const totalEl = document.getElementById('total-estimado');
+            if (!cant || !totalEl) return;
+            const unit = parseInt(totalEl.dataset.precio || '0', 10);
+            cant.addEventListener('input', () => {
+                const n = Math.max(1, parseInt(cant.value || '1', 10));
+                totalEl.textContent = '$' + (unit * n).toLocaleString('es-CO') + ' COP';
+            });
+        });
+    </script>
+{% endblock %}

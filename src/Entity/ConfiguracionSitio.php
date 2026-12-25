@@ -78,6 +78,27 @@ class ConfiguracionSitio
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $urlPatreon = null;
 
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $urlRedbubble = null;
+
+    #[ORM\Column(length: 40, nullable: true)]
+    private ?string $nequiNumero = null;
+
+    #[ORM\Column(length: 120, nullable: true)]
+    private ?string $nequiTitular = 'El Legado del Roble';
+
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $nequiQrImagen = null;
+
+    #[ORM\Column(length: 120, nullable: true)]
+    private ?string $brebLlave = null;
+
+    #[ORM\Column(length: 40, nullable: true)]
+    private ?string $daviplataNumero = null;
+
+    #[ORM\Column(length: 30, nullable: true)]
+    private ?string $whatsappPedidos = null;
+
     #[ORM\Column]
     private \DateTimeImmutable $actualizadoEn;
 
@@ -367,6 +388,105 @@ class ConfiguracionSitio
     public function setUrlPatreon(?string $urlPatreon): static
     {
         $this->urlPatreon = $urlPatreon !== null && trim($urlPatreon) !== '' ? trim($urlPatreon) : null;
+
+        return $this;
+    }
+
+    public function getUrlRedbubble(): ?string
+    {
+        return $this->urlRedbubble;
+    }
+
+    public function setUrlRedbubble(?string $urlRedbubble): static
+    {
+        $this->urlRedbubble = $urlRedbubble !== null && trim($urlRedbubble) !== '' ? trim($urlRedbubble) : null;
+
+        return $this;
+    }
+
+    public function getNequiNumero(): ?string
+    {
+        return $this->nequiNumero;
+    }
+
+    public function setNequiNumero(?string $nequiNumero): static
+    {
+        $this->nequiNumero = $nequiNumero !== null && trim($nequiNumero) !== '' ? trim($nequiNumero) : null;
+
+        return $this;
+    }
+
+    public function getNequiTitular(): ?string
+    {
+        return $this->nequiTitular;
+    }
+
+    public function setNequiTitular(?string $nequiTitular): static
+    {
+        $this->nequiTitular = $nequiTitular !== null && trim($nequiTitular) !== '' ? trim($nequiTitular) : null;
+
+        return $this;
+    }
+
+    public function getNequiQrImagen(): ?string
+    {
+        return $this->nequiQrImagen;
+    }
+
+    public function setNequiQrImagen(?string $nequiQrImagen): static
+    {
+        $this->nequiQrImagen = $nequiQrImagen;
+
+        return $this;
+    }
+
+    public function getNequiQrPublicPath(): ?string
+    {
+        return $this->nequiQrImagen ? 'uploads/identidad/' . ltrim($this->nequiQrImagen, '/') : null;
+    }
+
+    public function getBrebLlave(): ?string
+    {
+        return $this->brebLlave;
+    }
+
+    public function setBrebLlave(?string $brebLlave): static
+    {
+        $this->brebLlave = $brebLlave !== null && trim($brebLlave) !== '' ? trim($brebLlave) : null;
+
+        return $this;
+    }
+
+    public function getDaviplataNumero(): ?string
+    {
+        return $this->daviplataNumero;
+    }
+
+    public function setDaviplataNumero(?string $daviplataNumero): static
+    {
+        $this->daviplataNumero = $daviplataNumero !== null && trim($daviplataNumero) !== '' ? trim($daviplataNumero) : null;
+
+        return $this;
+    }
+
+    public function getWhatsappPedidos(): ?string
+    {
+        return $this->whatsappPedidos;
+    }
+
+    public function getWhatsappPedidosLimpio(): ?string
+    {
+        if ($this->whatsappPedidos === null) {
+            return null;
+        }
+        $digitos = preg_replace('/\D+/', '', $this->whatsappPedidos) ?? '';
+
+        return $digitos !== '' ? $digitos : null;
+    }
+
+    public function setWhatsappPedidos(?string $whatsappPedidos): static
+    {
+        $this->whatsappPedidos = $whatsappPedidos !== null && trim($whatsappPedidos) !== '' ? trim($whatsappPedidos) : null;
 
         return $this;
     }

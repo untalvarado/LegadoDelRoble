@@ -116,8 +116,38 @@ class ConfiguracionSitioCrudController extends AbstractCrudController
         yield TextField::new('urlYoutube', 'YouTube (opcional)')
             ->setRequired(false)
             ->hideOnIndex();
-        yield TextField::new('urlPatreon', 'Patreon (opcional)')
+        yield TextField::new('urlPatreon', 'Patreon (Guardianes del Bosque)')
             ->setRequired(false)
+            ->hideOnIndex();
+        yield TextField::new('urlRedbubble', 'Tienda Redbubble (Merchandising)')
+            ->setRequired(false)
+            ->hideOnIndex();
+
+        yield FormField::addFieldset('Pagos Locales Sencillos (Nequi, Bre-B, Daviplata y WhatsApp)')
+            ->setHelp('Estos datos se muestran automáticamente al cliente cuando realiza un pedido de plántulas o talleres.');
+        yield TextField::new('nequiTitular', 'Nombre del titular / cuenta')
+            ->setRequired(false)
+            ->hideOnIndex();
+        yield TextField::new('nequiNumero', 'Número Nequi')
+            ->setRequired(false)
+            ->setHelp('Ej. 300 123 4567')
+            ->hideOnIndex();
+        yield ImageField::new('nequiQrImagen', 'Imagen Código QR Nequi (opcional)')
+            ->setBasePath('uploads/identidad')
+            ->setUploadDir('public/uploads/identidad')
+            ->setUploadedFileNamePattern('qr-nequi-[timestamp].[extension]')
+            ->setRequired(false)
+            ->hideOnIndex();
+        yield TextField::new('brebLlave', 'Llave Bre-B (transferencia inmediata)')
+            ->setRequired(false)
+            ->setHelp('Ej. @ellegadodelroble o tu llave registrada en Bre-B.')
+            ->hideOnIndex();
+        yield TextField::new('daviplataNumero', 'Número Daviplata')
+            ->setRequired(false)
+            ->hideOnIndex();
+        yield TextField::new('whatsappPedidos', 'WhatsApp para recibir comprobantes (con indicativo 57)')
+            ->setRequired(false)
+            ->setHelp('Ej. 573001234567 — habilita el botón de envío de comprobante por WhatsApp.')
             ->hideOnIndex();
     }
 

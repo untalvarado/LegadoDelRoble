@@ -58,5 +58,6 @@ jobs:
             php bin/console app:inicializar-sitio --env=prod
             php bin/console app:importar-siembras --env=prod
             php bin/console app:inicializar-fase3 --env=prod
+            php bin/console app:inicializar-fase4 --env=prod
             php bin/console cache:clear --env=prod --no-warmup
             php bin/console cache:warmup --env=prod

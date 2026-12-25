@@ -1,0 +1,152 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Adopta un Roble, Talleres y Tienda{% endblock %}
+
+{% block meta_description %}Adopta plántulas de roble andino, reserva tu cupo en talleres de campo con pago sencillo por Nequi, Bre-B o Daviplata, y conoce nuestro merchandising en Redbubble.{% endblock %}
+
+{% block body %}
+    {% set sitio = sitio_config() %}
+    <section class="border-b border-roble-corteza/10 bg-patron-hojas">
+        <div class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+            <div class="max-w-3xl">
+                <span class="inline-flex items-center gap-2 rounded-full bg-roble-bosque/10 px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-roble-bosque">
+                    <span class="h-2 w-2 rounded-full bg-roble-brote"></span>
+                    Pagos locales sencillos · Nequi · Bre-B · Daviplata
+                </span>
+                <h1 class="mt-4 text-3xl font-bold text-roble-corteza sm:text-5xl">Adopta un Roble y Talleres</h1>
+                <p class="mt-3 text-base text-roble-corteza/80">
+                    Cada plántula adoptada y cada taller financian directamente nuestro vivero y las jornadas de restauración del roble andino en Boyacá. Sin comisiones bancarias innecesarias: paga fácil con <strong>Nequi, Bre-B o Daviplata</strong>.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    {# Plántulas #}
+    <section class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+        <div class="flex flex-wrap items-end justify-between gap-4">
+            <div>
+                <p class="text-xs font-bold uppercase tracking-widest text-roble-bosque">Vivero Nativo</p>
+                <h2 class="mt-1 text-3xl font-bold text-roble-corteza">Plántulas de Roble Andino</h2>
+            </div>
+            <span class="text-xs font-semibold text-roble-corteza/65">Pago directo · Sin recargos</span>
+        </div>
+
+        <div class="mt-8 grid gap-7 md:grid-cols-2 lg:grid-cols-3">
+            {% for prod in plantulas %}
+                <article class="flex flex-col overflow-hidden rounded-3xl border border-roble-corteza/10 bg-white shadow-xs hover:shadow-md transition-shadow">
+                    {% if prod.imagenPublicPath %}
+                        <div class="h-56 overflow-hidden bg-roble-arena/50">
+                            <img src="{{ asset(prod.imagenPublicPath) }}" alt="{{ prod.nombre }}" loading="lazy" class="h-full w-full object-cover">
+                        </div>
+                    {% endif %}
+                    <div class="flex flex-1 flex-col justify-between p-6">
+                        <div>
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="rounded-full bg-roble-brote/25 px-3 py-1 text-xs font-bold text-roble-bosque">Plántula</span>
+                                <span class="font-display text-lg font-bold text-roble-bosque">{{ prod.precioFormateado }}</span>
+                            </div>
+                            <h3 class="mt-3 text-xl font-bold text-roble-corteza">{{ prod.nombre }}</h3>
+                            <p class="mt-2 text-sm leading-relaxed text-roble-corteza/75">{{ prod.descripcionCorta }}</p>
+                        </div>
+                        <div class="mt-6">
+                            <a href="{{ path('app_tienda_pedir', { slug: prod.slug }) }}" class="block w-full rounded-full bg-roble-bosque px-5 py-3 text-center text-sm font-bold text-white hover:bg-roble-bosque-oscuro transition-colors">
+                                Adoptar / Pedir ahora &rarr;
+                            </a>
+                        </div>
+                    </div>
+                </article>
+            {% endfor %}
+        </div>
+    </section>
+
+    {# Talleres #}
+    {% if talleres|length > 0 %}
+        <section class="border-y border-roble-corteza/10 bg-roble-arena/50">
+            <div class="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+                <div>
+                    <p class="text-xs font-bold uppercase tracking-widest text-roble-bosque">Experiencias en Campo</p>
+                    <h2 class="mt-1 text-3xl font-bold text-roble-corteza">Talleres y Jornadas Formativas</h2>
+                </div>
+
+                <div class="mt-8 grid gap-7 md:grid-cols-2 lg:grid-cols-3">
+                    {% for prod in talleres %}
+                        <article class="flex flex-col overflow-hidden rounded-3xl border border-roble-corteza/10 bg-white shadow-xs hover:shadow-md transition-shadow">
+                            {% if prod.imagenPublicPath %}
+                                <div class="h-52 overflow-hidden bg-roble-arena/50">
+                                    <img src="{{ asset(prod.imagenPublicPath) }}" alt="{{ prod.nombre }}" loading="lazy" class="h-full w-full object-cover">
+                                </div>
+                            {% endif %}
+                            <div class="flex flex-1 flex-col justify-between p-6">
+                                <div>
+                                    <div class="flex items-center justify-between gap-2">
+                                        <span class="rounded-full bg-roble-bellota/15 px-3 py-1 text-xs font-bold text-roble-bellota">Taller</span>
+                                        <span class="font-display text-lg font-bold text-roble-bosque">{{ prod.precioFormateado }}</span>
+                                    </div>
+                                    <h3 class="mt-3 text-xl font-bold text-roble-corteza">{{ prod.nombre }}</h3>
+                                    {% if prod.fechaEvento %}
+                                        <p class="mt-1 text-xs font-semibold text-roble-bosque">Próxima fecha: {{ prod.fechaEvento|date('d/m/Y') }}</p>
+                                    {% endif %}
+                                    <p class="mt-2 text-sm leading-relaxed text-roble-corteza/75">{{ prod.descripcionCorta }}</p>
+                                    {% if prod.cuposDisponibles is not null %}
+                                        <p class="mt-2 text-xs font-semibold text-roble-corteza/65">Cupos disponibles: {{ prod.cuposDisponibles }}</p>
+                                    {% endif %}
+                                </div>
+                                <div class="mt-6">
+                                    <a href="{{ path('app_tienda_pedir', { slug: prod.slug }) }}" class="block w-full rounded-full bg-roble-bosque px-5 py-3 text-center text-sm font-bold text-white hover:bg-roble-bosque-oscuro transition-colors">
+                                        Reservar mi cupo &rarr;
+                                    </a>
+                                </div>
+                            </div>
+                        </article>
+                    {% endfor %}
+                </div>
+            </div>
+        </section>
+    {% endif %}
+
+    {# Merchandising Redbubble #}
+    {% if merch|length > 0 %}
+        <section class="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+            <div class="flex flex-wrap items-end justify-between gap-4">
+                <div class="max-w-2xl">
+                    <p class="text-xs font-bold uppercase tracking-widest text-roble-bellota">Tienda Oficial Externa</p>
+                    <h2 class="mt-1 text-3xl font-bold text-roble-corteza">Merchandising en Redbubble</h2>
+                    <p class="mt-2 text-sm text-roble-corteza/75">
+                        Camisetas, mugs, stickers y diseños oficiales con impresión bajo demanda y envío directo gestionado por Redbubble.
+                    </p>
+                </div>
+                {% if sitio.urlRedbubble %}
+                    <a href="{{ sitio.urlRedbubble }}" target="_blank" rel="noopener noreferrer" class="rounded-full border border-roble-bosque px-5 py-2.5 text-xs font-bold text-roble-bosque hover:bg-roble-bosque hover:text-white transition-colors">
+                        Ver tienda completa en Redbubble &rarr;
+                    </a>
+                {% endif %}
+            </div>
+
+            <div class="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+                {% for prod in merch %}
+                    <article class="flex flex-col overflow-hidden rounded-3xl border border-roble-corteza/10 bg-white shadow-xs hover:shadow-md transition-shadow">
+                        {% if prod.imagenPublicPath %}
+                            <div class="h-52 overflow-hidden bg-roble-arena/40">
+                                <img src="{{ asset(prod.imagenPublicPath) }}" alt="{{ prod.nombre }}" loading="lazy" class="h-full w-full object-cover">
+                            </div>
+                        {% endif %}
+                        <div class="flex flex-1 flex-col justify-between p-6">
+                            <div>
+                                <span class="rounded-full bg-roble-arena px-3 py-1 text-xs font-bold text-roble-corteza">Redbubble</span>
+                                <h3 class="mt-3 text-xl font-bold text-roble-corteza">{{ prod.nombre }}</h3>
+                                <p class="mt-2 text-sm text-roble-corteza/75">{{ prod.descripcionCorta }}</p>
+                            </div>
+                            <div class="mt-6">
+                                <a href="{{ prod.urlExterna|default(sitio.urlRedbubble|default('https://www.redbubble.com/')) }}" target="_blank" rel="noopener noreferrer" class="block w-full rounded-full border-2 border-roble-corteza/20 px-5 py-2.5 text-center text-sm font-bold text-roble-corteza hover:border-roble-bosque hover:text-roble-bosque transition-colors">
+                                    Ver en Redbubble &nearr;
+                                </a>
+                            </div>
+                        </div>
+                    </article>
+                {% endfor %}
+            </div>
+        </section>
+    {% endif %}
+
+    {% include 'bloques/_render_pagina.html.twig' with { pagina: 'tienda' } %}
+{% endblock %}

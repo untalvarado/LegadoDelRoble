@@ -1,0 +1,65 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Guardianes del Bosque (Patreon){% endblock %}
+
+{% block meta_description %}Únete a Guardianes del Bosque en Patreon: apoya mensualmente la germinación y siembra de robles andinos en Boyacá.{% endblock %}
+
+{% block body %}
+    {% set sitio = sitio_config() %}
+    <section class="border-b border-roble-corteza/10 bg-patron-hojas">
+        <div class="mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:px-8">
+            <div class="max-w-3xl">
+                <span class="inline-flex items-center gap-2 rounded-full bg-roble-bosque/10 px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-roble-bosque">
+                    <span class="h-2 w-2 rounded-full bg-roble-brote"></span>
+                    Comunidad de Membresías · Patreon
+                </span>
+                <h1 class="mt-4 text-4xl font-bold text-roble-corteza sm:text-5xl">Guardianes del Bosque</h1>
+                <p class="mt-4 text-lg leading-relaxed text-roble-corteza/80">
+                    Con tu apoyo mensual en <strong>Patreon</strong> sostienes nuestro vivero de roble andino, el cuidado de las plántulas durante todo el año y nuevas jornadas comunitarias con trazabilidad abierta en <strong>El Mapa del Legado</strong>.
+                </p>
+                <div class="mt-8 flex flex-wrap gap-4">
+                    <a
+                        href="{{ sitio.urlPatreon|default('https://www.patreon.com/') }}"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="rounded-full bg-roble-bosque px-7 py-3.5 text-sm font-bold text-white shadow-md hover:bg-roble-bosque-oscuro transition-colors"
+                    >
+                        Unirme en Patreon &nearr;
+                    </a>
+                    <a href="{{ path('app_mapa') }}" class="rounded-full border-2 border-roble-corteza/20 bg-white px-6 py-3.5 text-sm font-bold text-roble-corteza hover:border-roble-bosque transition-colors">
+                        Ver los {{ impacto.totalRobles }} robles sembrados
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:px-8">
+        <h2 class="text-3xl font-bold text-roble-corteza">¿Qué logramos juntos como Guardianes?</h2>
+        <div class="mt-8 grid gap-6 md:grid-cols-3">
+            <article class="rounded-3xl border border-roble-corteza/10 bg-white p-7 shadow-xs">
+                <span class="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-roble-brote/25 font-bold text-roble-bosque">01</span>
+                <h3 class="mt-4 text-xl font-bold text-roble-corteza">Sostenimiento del vivero</h3>
+                <p class="mt-2 text-sm leading-relaxed text-roble-corteza/75">
+                    Financias sustrato, bolsas, polisombra y el cuidado paciente de cada bellota de roble andino hasta que está lista para el bosque.
+                </p>
+            </article>
+            <article class="rounded-3xl border border-roble-corteza/10 bg-white p-7 shadow-xs">
+                <span class="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-roble-bosque/10 font-bold text-roble-bosque">02</span>
+                <h3 class="mt-4 text-xl font-bold text-roble-corteza">Contenido exclusivo del General Robleton</h3>
+                <p class="mt-2 text-sm leading-relaxed text-roble-corteza/75">
+                    Recibe reportes detrás de cámaras, bitácoras de campo y acceso anticipado a talleres y jornadas comunitarias.
+                </p>
+            </article>
+            <article class="rounded-3xl border border-roble-corteza/10 bg-white p-7 shadow-xs">
+                <span class="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-roble-bellota/15 font-bold text-roble-bellota">03</span>
+                <h3 class="mt-4 text-xl font-bold text-roble-corteza">Impacto 100% verificable</h3>
+                <p class="mt-2 text-sm leading-relaxed text-roble-corteza/75">
+                    Cada jornada respaldada por la comunidad queda registrada con fotos y coordenadas reales en El Mapa del Legado.
+                </p>
+            </article>
+        </div>
+    </section>
+
+    {% include 'bloques/_render_pagina.html.twig' with { pagina: 'comunidad' } %}
+{% endblock %}

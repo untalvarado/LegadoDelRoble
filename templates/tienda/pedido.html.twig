@@ -1,0 +1,106 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Pedido {{ pedido.codigoReferencia }}{% endblock %}
+
+{% block meta_robots %}noindex, nofollow{% endblock %}
+
+{% block body %}
+    <section class="mx-auto max-w-4xl px-4 py-10 sm:px-6 lg:py-14">
+        <div class="rounded-3xl border border-roble-corteza/10 bg-white p-7 sm:p-10 shadow-md">
+            <div class="flex flex-wrap items-center justify-between gap-4 border-b border-roble-corteza/10 pb-6">
+                <div>
+                    <span class="inline-flex items-center gap-2 rounded-full bg-roble-brote/25 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-roble-bosque">
+                        Orden registrada · {{ pedido.metodoPagoEtiqueta }}
+                    </span>
+                    <h1 class="mt-3 text-3xl font-bold text-roble-corteza">Referencia: {{ pedido.codigoReferencia }}</h1>
+                    <p class="mt-1 text-sm text-roble-corteza/75">
+                        {{ pedido.cantidad }}x <strong>{{ pedido.producto.nombre }}</strong> · Cliente: {{ pedido.clienteNombre }}
+                    </p>
+                </div>
+
+                <div class="rounded-2xl bg-roble-bosque px-6 py-4 text-right text-white">
+                    <div class="text-xs uppercase tracking-wider text-roble-brote-claro">Total a pagar</div>
+                    <div class="font-display text-2xl font-bold">{{ pedido.totalFormateado }}</div>
+                </div>
+            </div>
+
+            {% if mensaje_exito %}
+                <div role="status" class="mt-6 rounded-2xl border border-green-200 bg-green-50 p-4 text-sm font-semibold text-green-900">
+                    {{ mensaje_exito }}
+                </div>
+            {% endif %}
+
+            {% if mensaje_error %}
+                <div role="alert" class="mt-6 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm font-semibold text-red-900">
+                    {{ mensaje_error }}
+                </div>
+            {% endif %}
+
+            {# Instrucciones de pago local #}
+            <div class="mt-8 grid gap-8 md:grid-cols-12">
+                <div class="md:col-span-7 space-y-5">
+                    <h2 class="text-xl font-bold text-roble-corteza">{{ instrucciones.titulo }}</h2>
+
+                    <div class="rounded-2xl border border-roble-bosque/20 bg-roble-arena/70 p-5">
+                        <div class="text-xs font-bold uppercase tracking-wider text-roble-bosque">{{ instrucciones.etiquetaDato }}</div>
+                        <div class="mt-1 flex flex-wrap items-center justify-between gap-3">
+                            <span id="dato-pago" class="font-mono text-xl font-bold text-roble-corteza">{{ instrucciones.datoPrincipal }}</span>
+                            <button
+                                type="button"
+                                onclick="navigator.clipboard.writeText(document.getElementById('dato-pago').textContent.trim()).then(() => this.textContent = '¡Copiado!')"
+                                class="rounded-full bg-roble-bosque px-4 py-1.5 text-xs font-bold text-white hover:bg-roble-bosque-oscuro"
+                            >
+                                Copiar
+                            </button>
+                        </div>
+                        {% if instrucciones.titular %}
+                            <p class="mt-2 text-xs text-roble-corteza/70">Titular: <strong>{{ instrucciones.titular }}</strong></p>
+                        {% endif %}
+                    </div>
+
+                    <ol class="list-decimal space-y-2 pl-5 text-sm leading-relaxed text-roble-corteza/80">
+                        {% for paso in instrucciones.instrucciones %}
+                            <li>{{ paso }}</li>
+                        {% endfor %}
+                    </ol>
+
+                    {% if instrucciones.whatsappUrl %}
+                        <a href="{{ instrucciones.whatsappUrl }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 rounded-full bg-green-700 px-6 py-3 text-sm font-bold text-white shadow-xs hover:bg-green-800 transition-colors">
+                            Enviar comprobante por WhatsApp &rarr;
+                        </a>
+                    {% endif %}
+                </div>
+
+                <div class="md:col-span-5 space-y-5">
+                    {% if instrucciones.qrImagen %}
+                        <div class="rounded-2xl border border-roble-corteza/10 bg-roble-crema/50 p-4 text-center">
+                            <p class="text-xs font-bold uppercase tracking-wider text-roble-bosque mb-3">Escanea el código QR</p>
+                            <img src="{{ asset(instrucciones.qrImagen) }}" alt="Código QR de pago" class="mx-auto max-h-56 rounded-xl">
+                        </div>
+                    {% endif %}
+
+                    <div class="rounded-2xl border border-roble-corteza/10 bg-roble-crema/50 p-5">
+                        <h3 class="text-base font-bold text-roble-corteza">Subir captura del comprobante</h3>
+                        {% if pedido.comprobantePublicPath %}
+                            <p class="mt-2 text-xs font-semibold text-green-800">Comprobante cargado correctamente:</p>
+                            <img src="{{ asset(pedido.comprobantePublicPath) }}" alt="Comprobante de pago" class="mt-2 max-h-48 w-full rounded-xl object-contain border border-roble-corteza/10 bg-white">
+                        {% endif %}
+
+                        <form method="post" enctype="multipart/form-data" class="mt-3 space-y-3">
+                            <input type="file" name="comprobante" accept="image/jpeg,image/png,image/webp" required class="block w-full text-xs text-roble-corteza file:mr-3 file:rounded-full file:border-0 file:bg-roble-bosque/10 file:px-4 file:py-2 file:text-xs file:font-bold file:text-roble-bosque hover:file:bg-roble-bosque/20">
+                            <input type="hidden" name="_token" value="{{ csrf_token('subir_comprobante_' ~ pedido.id) }}">
+                            <button type="submit" class="w-full rounded-full bg-roble-bosque px-4 py-2.5 text-xs font-bold text-white hover:bg-roble-bosque-oscuro transition-colors">
+                                {{ pedido.comprobantePublicPath ? 'Reemplazar comprobante' : 'Adjuntar comprobante' }}
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-8 border-t border-roble-corteza/10 pt-5 flex justify-between text-xs text-roble-corteza/70">
+                <a href="{{ path('app_tienda') }}" class="font-bold text-roble-bosque hover:underline">&larr; Volver al catálogo</a>
+                <span>Guarda este enlace o tu código <strong>{{ pedido.codigoReferencia }}</strong></span>
+            </div>
+        </div>
+    </section>
+{% endblock %}

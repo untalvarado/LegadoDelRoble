@@ -8,7 +8,9 @@ use App\Repository\BloqueContenidoRepository;
 use App\Repository\ConfiguracionSitioRepository;
 use App\Repository\ElementoMenuRepository;
 use App\Repository\FotoGaleriaRepository;
+use App\Repository\PedidoRepository;
 use App\Repository\SiembraRepository;
+use App\Repository\SolicitudEmpresaRepository;
 use App\Repository\UserRepository;
 use EasyCorp\Bundle\EasyAdminBundle\Attribute\AdminDashboard;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
@@ -29,6 +31,8 @@ class DashboardController extends AbstractDashboardController
         private readonly ArticuloBlogRepository $articuloRepository,
         private readonly AlbumGaleriaRepository $albumRepository,
         private readonly FotoGaleriaRepository $fotoRepository,
+        private readonly PedidoRepository $pedidoRepository,
+        private readonly SolicitudEmpresaRepository $solicitudEmpresaRepository,
     ) {
     }
 
@@ -43,6 +47,8 @@ class DashboardController extends AbstractDashboardController
             'total_articulos' => $this->articuloRepository->count([]),
             'total_albumes' => $this->albumRepository->count([]),
             'total_fotos' => $this->fotoRepository->count([]),
+            'total_pedidos' => $this->pedidoRepository->count([]),
+            'total_b2b' => $this->solicitudEmpresaRepository->count([]),
             'impacto' => $impacto,
         ]);
     }
@@ -82,6 +88,14 @@ class DashboardController extends AbstractDashboardController
         yield MenuItem::linkTo(FotoGaleriaCrudController::class, 'Fotografías', 'fa fa-images')
             ->setPermission('ROLE_GESTOR_CAMPO');
 
+        yield MenuItem::section('Tienda, Talleres y B2B')->setPermission('ROLE_GESTOR_TIENDA');
+        yield MenuItem::linkTo(ProductoCrudController::class, 'Catálogo (Plántulas/Talleres)', 'fa fa-store')
+            ->setPermission('ROLE_GESTOR_TIENDA');
+        yield MenuItem::linkTo(PedidoCrudController::class, 'Pedidos y Pagos', 'fa fa-receipt')
+            ->setPermission('ROLE_GESTOR_TIENDA');
+        yield MenuItem::linkTo(SolicitudEmpresaCrudController::class, 'Solicitudes Empresas B2B', 'fa fa-building')
+            ->setPermission('ROLE_GESTOR_TIENDA');
+
         yield MenuItem::section('Editorial y Contenidos')->setPermission('ROLE_EDITOR');
         yield MenuItem::linkTo(PaginaCrudController::class, 'Páginas Personalizadas', 'fa fa-file-lines')
             ->setPermission('ROLE_EDITOR');
@@ -93,7 +107,7 @@ class DashboardController extends AbstractDashboardController
             ->setPermission('ROLE_EDITOR');
 
         yield MenuItem::section('Configuración y Sistema')->setPermission('ROLE_ADMIN');
-        yield MenuItem::linkTo(ConfiguracionSitioCrudController::class, 'Identidad y Redes', 'fa fa-palette')
+        yield MenuItem::linkTo(ConfiguracionSitioCrudController::class, 'Identidad, Redes y Pagos', 'fa fa-palette')
             ->setPermission('ROLE_ADMIN');
         yield MenuItem::linkTo(ElementoMenuCrudController::class, 'Menú y Footer', 'fa fa-bars')
             ->setPermission('ROLE_ADMIN');
@@ -103,8 +117,8 @@ class DashboardController extends AbstractDashboardController
         yield MenuItem::section('Sitio Público');
         yield MenuItem::linkToRoute('Ver Portada', 'fa fa-leaf', 'app_home');
         yield MenuItem::linkToRoute('Ver Mapa del Legado', 'fa fa-map-location-dot', 'app_mapa');
-        yield MenuItem::linkToRoute('El General Robleton', 'fa fa-shield-halved', 'app_general_robleton');
         yield MenuItem::linkToRoute('El Diario de Robleton', 'fa fa-book-open', 'app_blog');
         yield MenuItem::linkToRoute('Galería de Fotos', 'fa fa-images', 'app_galeria');
+        yield MenuItem::linkToRoute('Tienda y Talleres', 'fa fa-store', 'app_tienda');
     }
 }

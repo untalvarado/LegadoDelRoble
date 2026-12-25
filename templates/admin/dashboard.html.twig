@@ -48,6 +48,18 @@
             </div>
         {% endif %}
 
+        {% if is_granted('ROLE_GESTOR_TIENDA') %}
+            <div class="col-md-4 col-xl-2">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body">
+                        <span class="badge bg-danger-subtle text-danger mb-2">Pedidos / B2B</span>
+                        <h5 class="card-title fw-bold">{{ total_pedidos }} Pedidos</h5>
+                        <p class="card-text text-muted small mb-0">{{ total_b2b }} solicitudes B2B.</p>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+
         {% if is_granted('ROLE_ADMIN') %}
             <div class="col-md-4 col-xl-2">
                 <div class="card border-0 shadow-sm h-100">

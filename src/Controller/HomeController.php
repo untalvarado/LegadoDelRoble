@@ -22,31 +22,4 @@ class HomeController extends AbstractController
             'pagina' => 'general_robleton',
         ]);
     }
-
-    #[Route('/tienda', name: 'app_tienda')]
-    public function tienda(): Response
-    {
-        return $this->render('pages/pagina_bloques.html.twig', [
-            'titulo' => 'Adopta un Roble y Talleres',
-            'pagina' => 'tienda',
-        ]);
-    }
-
-    #[Route('/comunidad', name: 'app_comunidad')]
-    public function comunidad(): Response
-    {
-        return $this->render('pages/pagina_bloques.html.twig', [
-            'titulo' => 'Guardianes del Bosque',
-            'pagina' => 'comunidad',
-        ]);
-    }
-
-    #[Route('/empresas', name: 'app_empresas')]
-    public function empresas(): Response
-    {
-        return $this->render('pages/pagina_bloques.html.twig', [
-            'titulo' => 'Empresas y Alianzas B2B',
-            'pagina' => 'empresas',
-        ]);
-    }
 }
