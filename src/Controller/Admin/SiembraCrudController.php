@@ -49,7 +49,7 @@ class SiembraCrudController extends AbstractCrudController
             ->setEntityLabelInSingular('Siembra')
             ->setEntityLabelInPlural('Siembras (Mapa del Legado)')
             ->setDefaultSort(['publicado' => 'ASC', 'fechaSiembra' => 'DESC', 'id' => 'DESC'])
-            ->setPaginatorPageSize(25);
+            ->setPaginatorPageSize(15);
     }
 
     public function configureAssets(Assets $assets): Assets
@@ -71,10 +71,17 @@ class SiembraCrudController extends AbstractCrudController
 
     public function configureFields(string $pageName): iterable
     {
+        $esListado = $pageName === Crud::PAGE_INDEX;
+
         yield FormField::addFieldset('Datos de la Jornada de Siembra');
-        yield TextField::new('nombreLugar', 'Nombre del lugar / Finca / Sede');
-        yield ChoiceField::new('tipoPunto', 'Tipo de marcador en el mapa')
-            ->setChoices(Siembra::TIPOS_PUNTO)
+        yield TextField::new('nombreLugar', $esListado ? 'Lugar' : 'Nombre del lugar / Finca / Sede')
+            ->setMaxLength(32);
+        yield ChoiceField::new('tipoPunto', $esListado ? 'Tipo' : 'Tipo de marcador en el mapa')
+            ->setChoices($esListado ? [
+                'Siembra' => Siembra::TIPO_SIEMBRA,
+                'Sede Principal' => Siembra::TIPO_SEDE_PRINCIPAL,
+                'Vivero / Sede' => Siembra::TIPO_VIVERO_SEDE,
+            ] : Siembra::TIPOS_PUNTO)
             ->renderAsBadges([
                 Siembra::TIPO_SEDE_PRINCIPAL => 'warning',
                 Siembra::TIPO_VIVERO_SEDE => 'info',
@@ -83,12 +90,14 @@ class SiembraCrudController extends AbstractCrudController
             ->setHelp('Elige "Sede Principal" para mostrar un pin más grande y dorado siempre visible encima de los clusters.');
         yield TextField::new('municipio', 'Municipio / Zona')
             ->setRequired(false)
-            ->setHelp('Ej. Tunja, Toca, Jenesano, Cómbita, Samacá.');
-        yield DateField::new('fechaSiembra', 'Fecha de siembra')
+            ->setHelp('Ej. Tunja, Toca, Jenesano, Cómbita, Samacá.')
+            ->hideOnIndex();
+        yield DateField::new('fechaSiembra', $esListado ? 'Fecha' : 'Fecha de siembra')
             ->setFormat('yyyy-MM-dd');
-        yield IntegerField::new('numeroPlantas', 'Plantas sembradas');
-        yield TextField::new('especiePrincipal', 'Especie principal');
-        yield BooleanField::new('publicado', 'Visible en el mapa');
+        yield IntegerField::new('numeroPlantas', $esListado ? 'Plantas' : 'Plantas sembradas');
+        yield TextField::new('especiePrincipal', 'Especie principal')
+            ->hideOnIndex();
+        yield BooleanField::new('publicado', $esListado ? 'Visible' : 'Visible en el mapa');
 
         yield FormField::addFieldset('Ubicación GPS (Mapa Interactivo)')
             ->setHelp('Pega cualquier enlace de Google Maps (incluso acortado maps.app.goo.gl) y pulsa "Resolver enlace", o haz clic directamente en el mapa interactivo para ubicar el pin.');
@@ -109,7 +118,8 @@ class SiembraCrudController extends AbstractCrudController
             ->setUploadDir('public/uploads/siembras')
             ->setUploadedFileNamePattern('siembra-[slug]-[timestamp].[extension]')
             ->setRequired(false)
-            ->setHelp('Esta primera foto se verá en el popup del mapa y en la ficha detallada de la siembra.');
+            ->setHelp('Esta primera foto se verá en el popup del mapa y en la ficha detallada de la siembra.')
+            ->hideOnIndex();
         yield TextareaField::new('descripcion', 'Descripción / Crónica de la jornada')
             ->setRequired(false)
             ->hideOnIndex();
@@ -122,7 +132,8 @@ class SiembraCrudController extends AbstractCrudController
             ->setHelp('Datos enviados cuando un miembro de la comunidad registra sus árboles desde el formulario público.');
         yield TextField::new('reportadoPorNombre', 'Sembrador / Guardián')
             ->setRequired(false)
-            ->setHelp('Si se llena, aparece públicamente junto al árbol en el mapa.');
+            ->setHelp('Si se llena, aparece públicamente junto al árbol en el mapa.')
+            ->hideOnIndex();
         yield TextField::new('reportadoPorEmail', 'Correo del participante (privado)')
             ->setRequired(false)
             ->hideOnIndex();

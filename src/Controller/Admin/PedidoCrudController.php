@@ -37,7 +37,7 @@ class PedidoCrudController extends AbstractCrudController
             ->setEntityLabelInSingular('Pedido')
             ->setEntityLabelInPlural('Pedidos y Reservas (Nequi / Bre-B / Daviplata)')
             ->setDefaultSort(['creadoEn' => 'DESC'])
-            ->setPaginatorPageSize(25);
+            ->setPaginatorPageSize(15);
     }
 
     public function configureActions(Actions $actions): Actions
@@ -56,13 +56,16 @@ class PedidoCrudController extends AbstractCrudController
 
     public function configureFields(string $pageName): iterable
     {
-        yield TextField::new('codigoReferencia', 'Referencia')->setFormTypeOption('disabled', true);
-        yield AssociationField::new('producto', 'Producto / Taller')->setFormTypeOption('disabled', true);
-        yield IntegerField::new('cantidad', 'Cant.')->setFormTypeOption('disabled', true);
-        yield IntegerField::new('totalCop', 'Total (COP)')->setFormTypeOption('disabled', true);
+        $esListado = $pageName === Crud::PAGE_INDEX;
+
+        yield TextField::new('codigoReferencia', $esListado ? 'Ref.' : 'Referencia')->setFormTypeOption('disabled', true);
+        yield AssociationField::new('producto', $esListado ? 'Producto' : 'Producto / Taller')->setFormTypeOption('disabled', true);
+        yield IntegerField::new('cantidad', 'Cant.')->setFormTypeOption('disabled', true)->hideOnIndex();
+        yield IntegerField::new('totalCop', $esListado ? 'Total' : 'Total (COP)')->setFormTypeOption('disabled', true);
         yield ChoiceField::new('metodoPago', 'Pago')
             ->setChoices(Pedido::METODOS_PAGO)
-            ->renderAsBadges();
+            ->renderAsBadges()
+            ->hideOnIndex();
         yield ChoiceField::new('estado', 'Estado')
             ->setChoices(Pedido::ESTADOS)
             ->renderAsBadges([
@@ -72,16 +75,19 @@ class PedidoCrudController extends AbstractCrudController
                 Pedido::ESTADO_COMPLETADO => 'success',
                 Pedido::ESTADO_CANCELADO => 'danger',
             ]);
-        yield TextField::new('clienteNombre', 'Cliente');
-        yield TextField::new('clienteWhatsapp', 'WhatsApp');
+        yield TextField::new('clienteNombre', 'Cliente')->setMaxLength(22);
+        yield TextField::new('clienteWhatsapp', 'WhatsApp')->hideOnIndex();
         yield EmailField::new('clienteEmail', 'Correo')->hideOnIndex();
         yield TextField::new('ciudadEntrega', 'Ciudad / Entrega')->hideOnIndex();
         yield TextareaField::new('notasCliente', 'Notas del cliente')->hideOnIndex();
         yield ImageField::new('comprobanteImagen', 'Comprobante de pago')
             ->setBasePath('uploads/comprobantes')
             ->setUploadDir('public/uploads/comprobantes')
-            ->setRequired(false);
-        yield DateTimeField::new('creadoEn', 'Fecha')->hideOnForm();
+            ->setRequired(false)
+            ->hideOnIndex();
+        yield DateTimeField::new('creadoEn', 'Fecha')
+            ->setFormat('dd/MM/yy')
+            ->hideOnForm();
     }
 
     public function updateEntity(EntityManagerInterface $entityManager, $entityInstance): void

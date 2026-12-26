@@ -60,7 +60,8 @@ class ConfiguracionSitioCrudController extends AbstractCrudController
             ->setRequired(false)
             ->setHelp('Por defecto usa logo_header.png. Puedes subir PNG/SVG/WebP transparente.');
         yield IntegerField::new('alturaLogoHeader', 'Altura Logo Header (px)')
-            ->setHelp('Recomendado entre 48 y 72 px para buena legibilidad (por defecto: 56).');
+            ->setHelp('Recomendado entre 48 y 72 px para buena legibilidad (por defecto: 56).')
+            ->hideOnIndex();
         yield ImageField::new('logoFooter', 'Logo del Footer')
             ->setBasePath('uploads/identidad')
             ->setUploadDir('public/uploads/identidad')
@@ -76,14 +77,16 @@ class ConfiguracionSitioCrudController extends AbstractCrudController
             ->setUploadedFileNamePattern('favicon-[timestamp].[extension]')
             ->setRequired(false)
             ->setFormTypeOption('attr', ['accept' => '.png,.ico,.svg,.webp,image/png,image/x-icon,image/svg+xml,image/webp'])
-            ->setHelp('Acepta PNG, ICO, SVG o WebP. Por defecto usa favicon.png.');
+            ->setHelp('Acepta PNG, ICO, SVG o WebP. Por defecto usa favicon.png.')
+            ->hideOnIndex();
         yield ImageField::new('faviconAdmin', 'Favicon del Panel Admin')
             ->setBasePath('uploads/identidad')
             ->setUploadDir('public/uploads/identidad')
             ->setUploadedFileNamePattern('favicon-admin-[timestamp].[extension]')
             ->setRequired(false)
             ->setFormTypeOption('attr', ['accept' => '.png,.ico,.svg,.webp,image/png,image/x-icon,image/svg+xml,image/webp'])
-            ->setHelp('Acepta PNG, ICO, SVG o WebP. Por defecto usa favicon_admin.png.');
+            ->setHelp('Acepta PNG, ICO, SVG o WebP. Por defecto usa favicon_admin.png.')
+            ->hideOnIndex();
 
         yield FormField::addFieldset('Botón Principal del Header');
         yield BooleanField::new('mostrarBotonHeader', 'Mostrar botón CTA en el Header')

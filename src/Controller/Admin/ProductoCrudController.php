@@ -59,28 +59,36 @@ class ProductoCrudController extends AbstractCrudController
 
     public function configureFields(string $pageName): iterable
     {
+        $esListado = $pageName === Crud::PAGE_INDEX;
+
         yield FormField::addFieldset('Información Principal');
-        yield TextField::new('nombre', 'Nombre');
+        yield TextField::new('nombre', 'Nombre')->setMaxLength(30);
         yield SlugField::new('slug', 'Enlace (slug)')
             ->setTargetFieldName('nombre')
             ->setRequired(false)
             ->hideOnIndex();
-        yield ChoiceField::new('tipo', 'Categoría')
-            ->setChoices(Producto::TIPOS)
+        yield ChoiceField::new('tipo', $esListado ? 'Tipo' : 'Categoría')
+            ->setChoices($esListado ? [
+                'Plántula' => Producto::TIPO_PLANTULA,
+                'Taller' => Producto::TIPO_TALLER,
+                'Merch' => Producto::TIPO_MERCH,
+            ] : Producto::TIPOS)
             ->renderAsBadges([
                 Producto::TIPO_PLANTULA => 'success',
                 Producto::TIPO_TALLER => 'primary',
                 Producto::TIPO_MERCH => 'warning',
             ]);
-        yield IntegerField::new('precioCop', 'Precio (COP)')
+        yield IntegerField::new('precioCop', $esListado ? 'Precio' : 'Precio (COP)')
             ->setRequired(false)
             ->setHelp('Ej. 25000 (sin puntos ni símbolos). Para merchandising Redbubble puedes dejarlo en 0.');
         yield IntegerField::new('cuposDisponibles', 'Cupos / Stock (opcional)')
-            ->setRequired(false);
+            ->setRequired(false)
+            ->hideOnIndex();
         yield DateField::new('fechaEvento', 'Fecha del taller (opcional)')
             ->setRequired(false)
             ->hideOnIndex();
-        yield BooleanField::new('destacado', 'Destacado');
+        yield BooleanField::new('destacado', 'Destacado')
+            ->hideOnIndex();
         yield BooleanField::new('activo', 'Visible');
         yield IntegerField::new('orden', 'Orden')->hideOnIndex();
 

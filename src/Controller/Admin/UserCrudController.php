@@ -42,16 +42,24 @@ class UserCrudController extends AbstractCrudController
 
     public function configureFields(string $pageName): iterable
     {
-        yield IdField::new('id')->hideOnForm();
-        yield TextField::new('nombre', 'Nombre');
-        yield EmailField::new('email', 'Correo electrónico');
+        $esListado = $pageName === Crud::PAGE_INDEX;
+
+        yield IdField::new('id')->hideOnForm()->hideOnIndex();
+        yield TextField::new('nombre', 'Nombre')->setMaxLength(26);
+        yield EmailField::new('email', $esListado ? 'Correo' : 'Correo electrónico');
         yield TextField::new('password', 'Contraseña')
             ->setFormType(PasswordType::class)
             ->onlyOnForms()
             ->setRequired($pageName === Crud::PAGE_NEW)
             ->setHelp($pageName === Crud::PAGE_EDIT ? 'Déjalo igual para mantener la contraseña actual o escribe una nueva.' : 'Mínimo 8 caracteres.');
         yield ChoiceField::new('roles', 'Roles')
-            ->setChoices([
+            ->setChoices($esListado ? [
+                'Admin' => 'ROLE_ADMIN',
+                'Editor' => 'ROLE_EDITOR',
+                'Campo' => 'ROLE_GESTOR_CAMPO',
+                'Tienda' => 'ROLE_GESTOR_TIENDA',
+                'Usuario' => 'ROLE_USER',
+            ] : [
                 'Administrador General (acceso total + caché + usuarios)' => 'ROLE_ADMIN',
                 'Editor de Contenidos (bloques, mapa, blog, galería)' => 'ROLE_EDITOR',
                 'Gestor de Campo (solo siembras y puntos del mapa)' => 'ROLE_GESTOR_CAMPO',
@@ -67,7 +75,7 @@ class UserCrudController extends AbstractCrudController
                 'ROLE_USER' => 'secondary',
             ]);
         yield BooleanField::new('activo', 'Activo');
-        yield DateTimeField::new('creadoEn', 'Creado en')->hideOnForm();
+        yield DateTimeField::new('creadoEn', 'Creado en')->hideOnForm()->hideOnIndex();
     }
 
     public function persistEntity(EntityManagerInterface $entityManager, $entityInstance): void

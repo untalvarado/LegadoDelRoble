@@ -32,7 +32,7 @@ class ElementoMenuCrudController extends AbstractCrudController
             ->setEntityLabelInSingular('Enlace de Menú')
             ->setEntityLabelInPlural('Menú y Enlaces del Footer')
             ->setDefaultSort(['ubicacion' => 'ASC', 'orden' => 'ASC'])
-            ->setPaginatorPageSize(30);
+            ->setPaginatorPageSize(15);
     }
 
     public function configureFilters(Filters $filters): Filters
@@ -44,24 +44,32 @@ class ElementoMenuCrudController extends AbstractCrudController
 
     public function configureFields(string $pageName): iterable
     {
-        yield TextField::new('etiqueta', 'Etiqueta visible');
+        $esListado = $pageName === Crud::PAGE_INDEX;
+
+        yield TextField::new('etiqueta', $esListado ? 'Etiqueta' : 'Etiqueta visible')->setMaxLength(26);
         yield ChoiceField::new('ubicacion', 'Ubicación')
-            ->setChoices(ElementoMenu::UBICACIONES)
+            ->setChoices($esListado ? [
+                'Header' => ElementoMenu::UBICACION_HEADER,
+                'Footer 1' => ElementoMenu::UBICACION_FOOTER_1,
+                'Footer 2' => ElementoMenu::UBICACION_FOOTER_2,
+            ] : ElementoMenu::UBICACIONES)
             ->renderAsBadges([
                 ElementoMenu::UBICACION_HEADER => 'success',
                 ElementoMenu::UBICACION_FOOTER_1 => 'primary',
                 ElementoMenu::UBICACION_FOOTER_2 => 'info',
             ]);
-        yield ChoiceField::new('rutaInterna', 'Página interna fija')
+        yield ChoiceField::new('rutaInterna', $esListado ? 'Destino' : 'Página interna fija')
             ->setChoices(ElementoMenu::RUTAS_INTERNAS)
             ->setRequired(false)
             ->setHelp('Elige una sección fija del sitio, o déjalo vacío si eliges una página personalizada o URL externa.');
         yield AssociationField::new('paginaPersonalizada', 'Página personalizada')
             ->setRequired(false)
-            ->setHelp('Enlaza directamente a una página creada desde "Páginas Personalizadas".');
+            ->setHelp('Enlaza directamente a una página creada desde "Páginas Personalizadas".')
+            ->hideOnIndex();
         yield TextField::new('urlExterna', 'URL externa / personalizada')
             ->setRequired(false)
-            ->setHelp('Si se llena, tiene prioridad sobre la página interna (ej. https://patreon.com/... o /mapa).');
+            ->setHelp('Si se llena, tiene prioridad sobre la página interna (ej. https://patreon.com/... o /mapa).')
+            ->hideOnIndex();
         yield IntegerField::new('orden', 'Orden')
             ->setHelp('Menor número aparece primero (ej. 10, 20, 30).');
         yield BooleanField::new('abrirNuevaPestana', 'Nueva pestaña')

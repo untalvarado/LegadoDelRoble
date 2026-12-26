@@ -49,10 +49,12 @@ class PaginaCrudController extends AbstractCrudController
 
     public function configureFields(string $pageName): iterable
     {
+        $esListado = $pageName === Crud::PAGE_INDEX;
+
         yield FormField::addFieldset('Datos de la Página')
             ->setHelp('Cada página creada aquí queda disponible en /tu-slug, se incluye en el sitemap y puede recibir Bloques de Contenido y enlaces en el Menú o Footer.');
-        yield TextField::new('titulo', 'Título');
-        yield SlugField::new('slug', 'URL amigable (slug)')
+        yield TextField::new('titulo', 'Título')->setMaxLength(32);
+        yield SlugField::new('slug', $esListado ? 'URL' : 'URL amigable (slug)')
             ->setTargetFieldName('titulo')
             ->setRequired(false)
             ->setHelp('Ejemplo: "podcast" creará la ruta /podcast.');
@@ -63,7 +65,9 @@ class PaginaCrudController extends AbstractCrudController
             ->setHelp('Desactívalo si vas a construir toda la página usando un bloque tipo Hero.')
             ->hideOnIndex();
         yield BooleanField::new('publicada', 'Publicada');
-        yield DateTimeField::new('actualizadaEn', 'Actualizada')->hideOnForm();
+        yield DateTimeField::new('actualizadaEn', 'Fecha')
+            ->setFormat('dd/MM/yy')
+            ->hideOnForm();
 
         yield FormField::addFieldset('Contenido Principal (Opcional)');
         yield TextEditorField::new('contenido', 'Contenido editorial')

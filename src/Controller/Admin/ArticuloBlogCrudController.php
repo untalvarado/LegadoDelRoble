@@ -48,7 +48,7 @@ class ArticuloBlogCrudController extends AbstractCrudController
             ->setEntityLabelInSingular('Artículo')
             ->setEntityLabelInPlural('El Diario de Robleton (Artículos)')
             ->setDefaultSort(['publicadoEn' => 'DESC'])
-            ->setPaginatorPageSize(20);
+            ->setPaginatorPageSize(15);
     }
 
     public function configureFilters(Filters $filters): Filters
@@ -61,17 +61,22 @@ class ArticuloBlogCrudController extends AbstractCrudController
 
     public function configureFields(string $pageName): iterable
     {
+        $esListado = $pageName === Crud::PAGE_INDEX;
+
         yield FormField::addFieldset('Información del Artículo');
-        yield TextField::new('titulo', 'Título');
+        yield TextField::new('titulo', 'Título')->setMaxLength(36);
         yield SlugField::new('slug', 'Enlace amigable (slug)')
             ->setTargetFieldName('titulo')
             ->setRequired(false)
             ->hideOnIndex();
         yield AssociationField::new('categoria', 'Categoría');
         yield TextField::new('autorNombre', 'Autor')
-            ->setHelp('Por defecto: General Robleton.');
-        yield DateTimeField::new('publicadoEn', 'Fecha de publicación');
-        yield BooleanField::new('destacado', 'Destacado');
+            ->setHelp('Por defecto: General Robleton.')
+            ->hideOnIndex();
+        yield DateTimeField::new('publicadoEn', $esListado ? 'Fecha' : 'Fecha de publicación')
+            ->setFormat('dd/MM/yy');
+        yield BooleanField::new('destacado', 'Destacado')
+            ->hideOnIndex();
         yield BooleanField::new('publicado', 'Publicado');
 
         yield FormField::addFieldset('Portada y Conexión con el Mapa');

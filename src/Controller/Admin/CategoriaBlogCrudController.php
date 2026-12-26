@@ -39,8 +39,10 @@ class CategoriaBlogCrudController extends AbstractCrudController
 
     public function configureFields(string $pageName): iterable
     {
-        yield TextField::new('nombre', 'Nombre');
-        yield SlugField::new('slug', 'Enlace (slug)')
+        $esListado = $pageName === Crud::PAGE_INDEX;
+
+        yield TextField::new('nombre', 'Nombre')->setMaxLength(28);
+        yield SlugField::new('slug', $esListado ? 'URL' : 'Enlace (slug)')
             ->setTargetFieldName('nombre')
             ->setRequired(false);
         yield TextField::new('descripcion', 'Descripción breve')

@@ -105,7 +105,8 @@ class DashboardController extends AbstractDashboardController
     public function configureCrud(): Crud
     {
         return Crud::new()
-            ->overrideTemplate('layout', 'admin/layout.html.twig');
+            ->overrideTemplate('layout', 'admin/layout.html.twig')
+            ->setPaginatorPageSize(15);
     }
 
     public function configureMenuItems(): iterable

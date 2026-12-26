@@ -38,7 +38,7 @@ class BloqueContenidoCrudController extends AbstractCrudController
             ->setEntityLabelInPlural('Bloques de Contenido')
             ->setPageTitle(Crud::PAGE_INDEX, 'Bloques Editables (Trasladables entre Páginas)')
             ->setDefaultSort(['pagina' => 'ASC', 'orden' => 'ASC'])
-            ->setPaginatorPageSize(30);
+            ->setPaginatorPageSize(15);
     }
 
     public function configureFilters(Filters $filters): Filters
@@ -51,15 +51,18 @@ class BloqueContenidoCrudController extends AbstractCrudController
 
     public function configureFields(string $pageName): iterable
     {
+        $esListado = $pageName === Crud::PAGE_INDEX;
+
         yield FormField::addFieldset('Ubicación y Traslado')
             ->setHelp('Cambia el campo "Página" y el "Orden" para trasladar este bloque a cualquier sección del sitio.');
-        yield ChoiceField::new('pagina', 'Página fija')
+        yield ChoiceField::new('pagina', $esListado ? 'Página' : 'Página fija')
             ->setChoices(BloqueContenido::PAGINAS)
             ->renderAsBadges();
         yield AssociationField::new('paginaPersonalizada', 'O página personalizada')
             ->setRequired(false)
-            ->setHelp('Si eliges una página creada en "Páginas Personalizadas", este bloque se trasladará allí en lugar de la página fija.');
-        yield ChoiceField::new('tipo', 'Diseño del bloque')
+            ->setHelp('Si eliges una página creada en "Páginas Personalizadas", este bloque se trasladará allí en lugar de la página fija.')
+            ->hideOnIndex();
+        yield ChoiceField::new('tipo', $esListado ? 'Diseño' : 'Diseño del bloque')
             ->setChoices(BloqueContenido::TIPOS);
         yield IntegerField::new('orden', 'Orden')
             ->setHelp('Define el orden vertical dentro de la página (10, 20, 30...).');
@@ -72,7 +75,8 @@ class BloqueContenidoCrudController extends AbstractCrudController
         yield TextField::new('etiqueta', 'Etiqueta superior (opcional)')
             ->setRequired(false)
             ->hideOnIndex();
-        yield TextField::new('titulo', 'Título principal');
+        yield TextField::new('titulo', $esListado ? 'Título' : 'Título principal')
+            ->setMaxLength(34);
         yield TextareaField::new('subtitulo', 'Subtítulo / Resumen')
             ->setRequired(false)
             ->hideOnIndex();

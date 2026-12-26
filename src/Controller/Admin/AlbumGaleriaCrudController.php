@@ -56,16 +56,20 @@ class AlbumGaleriaCrudController extends AbstractCrudController
 
     public function configureFields(string $pageName): iterable
     {
-        yield TextField::new('titulo', 'Título del álbum');
+        $esListado = $pageName === Crud::PAGE_INDEX;
+
+        yield TextField::new('titulo', $esListado ? 'Álbum' : 'Título del álbum')->setMaxLength(34);
         yield SlugField::new('slug', 'Enlace (slug)')
             ->setTargetFieldName('titulo')
             ->setRequired(false)
             ->hideOnIndex();
-        yield DateField::new('fechaEvento', 'Fecha del evento / jornada')
+        yield DateField::new('fechaEvento', $esListado ? 'Fecha' : 'Fecha del evento / jornada')
+            ->setFormat('yyyy-MM-dd')
             ->setRequired(false);
         yield AssociationField::new('siembra', 'Vincular a jornada del Mapa (opcional)')
             ->setRequired(false)
-            ->setHelp('Si lo vinculas a una siembra, todas las fotos de este álbum aparecerán automáticamente en su ficha del mapa.');
+            ->setHelp('Si lo vinculas a una siembra, todas las fotos de este álbum aparecerán automáticamente en su ficha del mapa.')
+            ->hideOnIndex();
         yield IntegerField::new('cantidadFotosPublicadas', 'Fotos')
             ->onlyOnIndex();
         yield ImageField::new('imagenPortada', 'Portada del álbum (opcional)')
@@ -79,7 +83,7 @@ class AlbumGaleriaCrudController extends AbstractCrudController
             ->setRequired(false)
             ->hideOnIndex();
         yield IntegerField::new('orden', 'Orden');
-        yield BooleanField::new('publicado', 'Publicado');
+        yield BooleanField::new('publicado', $esListado ? 'Visible' : 'Publicado');
         yield TextField::new('metaTitulo', 'Meta Título SEO (opcional)')
             ->setRequired(false)
             ->hideOnIndex();

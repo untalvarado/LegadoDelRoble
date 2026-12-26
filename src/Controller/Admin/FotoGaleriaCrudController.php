@@ -42,7 +42,7 @@ class FotoGaleriaCrudController extends AbstractCrudController
             ->setEntityLabelInSingular('Fotografía')
             ->setEntityLabelInPlural('Fotografías de la Galería')
             ->setDefaultSort(['album' => 'ASC', 'orden' => 'ASC', 'id' => 'DESC'])
-            ->setPaginatorPageSize(30);
+            ->setPaginatorPageSize(15);
     }
 
     public function configureFilters(Filters $filters): Filters
@@ -55,23 +55,27 @@ class FotoGaleriaCrudController extends AbstractCrudController
 
     public function configureFields(string $pageName): iterable
     {
-        yield AssociationField::new('album', 'Álbum');
-        yield ImageField::new('archivo', 'Fotografía')
+        $esListado = $pageName === Crud::PAGE_INDEX;
+
+        yield ImageField::new('archivo', $esListado ? 'Foto' : 'Fotografía')
             ->setBasePath('uploads/galeria')
             ->setUploadDir('public/uploads/galeria')
             ->setUploadedFileNamePattern('foto-[slug]-[timestamp].[extension]')
             ->setRequired($pageName === Crud::PAGE_NEW)
             ->setHelp('Se convierte y comprime automáticamente a WebP (máx. 1600px) al guardar.');
-        yield TextField::new('titulo', 'Título (opcional)')
+        yield AssociationField::new('album', 'Álbum');
+        yield TextField::new('titulo', $esListado ? 'Título' : 'Título (opcional)')
+            ->setMaxLength(28)
             ->setRequired(false);
         yield TextField::new('pieDeFoto', 'Pie de foto (opcional)')
             ->setRequired(false)
             ->hideOnIndex();
         yield AssociationField::new('siembra', 'Siembra en el mapa (opcional)')
             ->setRequired(false)
-            ->setHelp('Asocia esta foto directamente a una jornada del mapa para mostrarla en su ficha.');
+            ->setHelp('Asocia esta foto directamente a una jornada del mapa para mostrarla en su ficha.')
+            ->hideOnIndex();
         yield IntegerField::new('orden', 'Orden');
-        yield BooleanField::new('publicado', 'Publicada');
+        yield BooleanField::new('publicado', $esListado ? 'Visible' : 'Publicada');
     }
 
     public function persistEntity(EntityManagerInterface $entityManager, $entityInstance): void

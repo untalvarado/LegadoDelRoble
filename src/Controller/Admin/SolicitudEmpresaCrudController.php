@@ -52,14 +52,16 @@ class SolicitudEmpresaCrudController extends AbstractCrudController
 
     public function configureFields(string $pageName): iterable
     {
-        yield TextField::new('empresaNombre', 'Empresa / Organización');
-        yield TextField::new('contactoNombre', 'Contacto');
-        yield EmailField::new('contactoEmail', 'Correo');
-        yield TextField::new('contactoTelefono', 'Teléfono / WhatsApp');
+        $esListado = $pageName === Crud::PAGE_INDEX;
+
+        yield TextField::new('empresaNombre', $esListado ? 'Empresa' : 'Empresa / Organización')->setMaxLength(26);
+        yield TextField::new('contactoNombre', 'Contacto')->setMaxLength(22);
+        yield EmailField::new('contactoEmail', 'Correo')->hideOnIndex();
+        yield TextField::new('contactoTelefono', 'Teléfono / WhatsApp')->hideOnIndex();
         yield ChoiceField::new('tipoInteres', 'Interés')
             ->setChoices(SolicitudEmpresa::TIPOS_INTERES)
             ->hideOnIndex();
-        yield IntegerField::new('cantidadEstimadaArboles', 'Árboles estimados')
+        yield IntegerField::new('cantidadEstimadaArboles', $esListado ? 'Árboles' : 'Árboles estimados')
             ->setRequired(false);
         yield ChoiceField::new('estado', 'Estado')
             ->setChoices(SolicitudEmpresa::ESTADOS)
@@ -70,6 +72,8 @@ class SolicitudEmpresaCrudController extends AbstractCrudController
                 'cerrada' => 'success',
             ]);
         yield TextareaField::new('mensaje', 'Mensaje')->hideOnIndex();
-        yield DateTimeField::new('creadaEn', 'Recibida')->hideOnForm();
+        yield DateTimeField::new('creadaEn', 'Fecha')
+            ->setFormat('dd/MM/yy')
+            ->hideOnForm();
     }
 }
